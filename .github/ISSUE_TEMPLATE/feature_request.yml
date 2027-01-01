@@ -1,0 +1,41 @@
+name: Feature request
+description: 提議新功能或改進
+title: '[Feature] '
+labels: ['enhancement']
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解決的問題
+      description: 這個功能是為了什麼情境或痛點？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建議做法
+      description: 描述你希望的互動方式或資料結構。
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 相關範疇
+      multiple: true
+      options:
+        - 資料模型
+        - 語言資料庫
+        - 搜尋
+        - 收藏
+        - 語法
+        - Dashboard
+        - 匯出／匯入
+        - PWA／離線
+        - UI／可訪問性
+        - 其他
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 其他考慮過的做法
+    validations:
+      required: false

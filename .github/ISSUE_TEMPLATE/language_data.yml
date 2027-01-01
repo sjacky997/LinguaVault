@@ -1,0 +1,53 @@
+name: Language data
+description: 新增語言、補充詞庫或修正語言資料
+title: '[Language data] '
+labels: ['language-data']
+body:
+  - type: dropdown
+    id: language
+    attributes:
+      label: 語言
+      options:
+        - 粵語 yue
+        - 客家話 hak
+        - 英語 en
+        - 日語 ja
+        - 韓語 ko
+        - 西班牙語 es
+        - 阿拉伯語 ar
+        - 法語 fr
+        - 德語 de
+        - 俄語 ru
+        - 印地語 hi
+        - 匈牙利語 hu
+        - 泰語 th
+        - 史瓦希利語 sw
+        - 越南語 vi
+        - 波蘭語 pl
+        - 希臘語 el
+        - 希伯來語 he
+        - 拉丁語 la
+        - 其他（請補充）
+    validations:
+      required: true
+  - type: textarea
+    id: entries
+    attributes:
+      label: 詞條內容
+      description: 請提供詞彙、讀音、釋義、詞性、例句等；可用 JSON 或列表格式。
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: 來源與授權
+      description: 請註明資料來源與授權，避免加入有版權疑慮的內容。
+    validations:
+      required: true
+  - type: input
+    id: template
+    attributes:
+      label: 需要的欄位模板調整（可選）
+      placeholder: 例如日語新增「音調核」
+    validations:
+      required: false
