@@ -222,12 +222,61 @@ export async function migrateLegacyBuiltinTimestamps(
   return migrated;
 }
 
+export interface RestoreBuiltinResult {
+  restoredEntries: number;
+  skippedEntries: number;
+}
+
 export async function restoreBuiltinData(
   db: IDBPDatabase<LinguaVaultDB>,
   loader: SeedLoader = loadSeedDataFromPublic,
-): Promise<SeedData> {
+): Promise<RestoreBuiltinResult> {
   const data = await loader();
   validateSeedData(data);
-  await writeBuiltinData(db, data);
-  return data;
+
+  const existingEntries = await db.getAll('entries');
+  const existingByKey = new Map(existingEntries.map((entry) => [entry.entryKey, entry]));
+  const seedIdMap = new Map<string, string>();
+  const finalLanguageById = new Map<string, string>();
+  const entriesToWrite: BuiltinEntrySeed[] = [];
+  let skippedEntries = 0;
+
+  for (const seed of data.entries) {
+    const key = buildEntryKey({
+      languageId: seed.languageId,
+      headword: seed.headword,
+      readings: seed.readings ?? {},
+      pos: seed.pos,
+      type: seed.type,
+    });
+    const conflict = existingByKey.get(key);
+    if (conflict && conflict.id !== seed.id) {
+      seedIdMap.set(seed.id, conflict.id);
+      finalLanguageById.set(conflict.id, conflict.languageId);
+      skippedEntries += 1;
+      continue;
+    }
+    seedIdMap.set(seed.id, seed.id);
+    finalLanguageById.set(seed.id, seed.languageId);
+    entriesToWrite.push(seed);
+  }
+
+  const concepts = data.concepts.map((concept) => {
+    const entryIds = [
+      ...new Set(
+        concept.entryIds
+          .map((id) => seedIdMap.get(id))
+          .filter((id): id is string => Boolean(id)),
+      ),
+    ];
+    const languageMap: Record<string, string> = {};
+    for (const entryId of entryIds) {
+      const languageId = finalLanguageById.get(entryId);
+      if (languageId) languageMap[languageId] = entryId;
+    }
+    return { ...concept, entryIds, languageMap };
+  });
+
+  await writeBuiltinData(db, { ...data, entries: entriesToWrite, concepts });
+  return { restoredEntries: entriesToWrite.length, skippedEntries };
 }

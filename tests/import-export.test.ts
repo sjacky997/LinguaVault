@@ -1,0 +1,288 @@
+import 'fake-indexeddb/auto';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import conceptsJson from '../public/data/builtin-concepts.json';
+import entriesJson from '../public/data/builtin-entries.json';
+import fieldTemplatesJson from '../public/data/field-templates.json';
+import languagesJson from '../public/data/languages.json';
+import {
+  addFavorite,
+  closeDatabase,
+  createEntry,
+  createGrammar,
+  createTag,
+  deleteDatabase,
+  deleteEntry,
+  getConceptsForEntry,
+  getDatabase,
+  getEntry,
+  getSettings,
+  initializeDatabase,
+  listConcepts,
+  listEntries,
+  putConcept,
+  updateEntry,
+  updateSettings,
+  type BuiltinEntrySeed,
+  type SeedData,
+} from '../src/db';
+import {
+  applyImportBundle,
+  buildExportBundle,
+  clearAllData,
+  clearUserData,
+  exportDataBundle,
+  getImportPreview,
+  ImportValidationError,
+  parseImportBundle,
+  restoreBuiltinDictionary,
+} from '../src/importExport';
+import type { Concept, FieldTemplate, Language } from '../src/models/types';
+
+const seedData: SeedData = {
+  languages: languagesJson as unknown as Language[],
+  fieldTemplates: fieldTemplatesJson as unknown as FieldTemplate[],
+  entries: entriesJson as unknown as BuiltinEntrySeed[],
+  concepts: conceptsJson as unknown as Concept[],
+};
+
+const seedLoader = async () => seedData;
+
+async function init() {
+  return initializeDatabase({ seedLoader });
+}
+
+beforeEach(async () => {
+  await deleteDatabase();
+});
+
+afterEach(async () => {
+  await closeDatabase();
+});
+
+describe('export', () => {
+  it('exports the complete bundle and updates lastExportAt', async () => {
+    await init();
+    const entry = await createEntry({
+      languageId: 'en',
+      headword: 'export-test',
+      readings: {},
+      meanings: { zh: ['匯出測試'] },
+      tags: ['學習'],
+    });
+    await addFavorite(entry.id);
+    await createGrammar({
+      languageId: 'ja',
+      title: 'ている形',
+      structure: 'V + ている',
+      explanation: '表示動作正在進行。',
+    });
+    await createTag({ name: '學習', color: '#ffffff', scope: 'entry' });
+
+    const bundle = await exportDataBundle();
+
+    expect(bundle.schemaVersion).toBe('1.0');
+    expect(bundle.appVersion.length).toBeGreaterThan(0);
+    expect(bundle.languages).toHaveLength(19);
+    expect(bundle.fieldTemplates).toHaveLength(19);
+    expect(bundle.entries).toHaveLength(20);
+    expect(bundle.grammars).toHaveLength(1);
+    expect(bundle.favorites).toHaveLength(1);
+    expect(bundle.concepts).toHaveLength(1);
+    expect(bundle.tags).toHaveLength(1);
+    expect(bundle.settings.lastExportAt).toBe(bundle.exportedAt);
+    expect((await getSettings()).lastExportAt).toBe(bundle.exportedAt);
+  });
+
+  it('builds a bundle without changing the persisted export time', async () => {
+    await init();
+    const bundle = await buildExportBundle();
+    expect(bundle.schemaVersion).toBe('1.0');
+    expect((await getSettings()).lastExportAt).toBeNull();
+  });
+});
+
+describe('import', () => {
+  it('round-trips an exported bundle and skips duplicates on re-import', async () => {
+    await init();
+    const entry = await createEntry({
+      languageId: 'en',
+      headword: 'roundtrip',
+      readings: {},
+      meanings: { zh: ['往返回歸'] },
+    });
+    await addFavorite(entry.id);
+    await createGrammar({
+      languageId: 'ja',
+      title: 'ている形',
+      structure: 'V + ている',
+      explanation: '表示動作正在進行。',
+    });
+    await createTag({ name: '往返', color: '#ffffff', scope: 'entry' });
+
+    const bundle = await exportDataBundle();
+    await deleteDatabase();
+
+    const preview = await getImportPreview(bundle, 'skip');
+    expect(preview.entries.add).toBe(bundle.entries.length);
+    expect(preview.grammars.add).toBe(bundle.grammars.length);
+    expect(preview.favorites.add).toBe(bundle.favorites.length);
+    expect(preview.tags.add).toBe(bundle.tags.length);
+
+    const result = await applyImportBundle(bundle, 'skip');
+    expect(result.settings).toBeDefined();
+
+    const db = await getDatabase();
+    expect(await db.count('entries')).toBe(bundle.entries.length);
+    expect(await db.count('grammars')).toBe(bundle.grammars.length);
+    expect(await db.count('favorites')).toBe(bundle.favorites.length);
+    expect(await db.count('concepts')).toBe(bundle.concepts.length);
+    expect(await db.count('tags')).toBe(bundle.tags.length);
+    expect(await db.count('languages')).toBe(19);
+    expect(await db.count('fieldTemplates')).toBe(19);
+
+    const second = await applyImportBundle(bundle, 'skip');
+    expect(second.counts.entries.add).toBe(0);
+    expect(second.counts.entries.skip).toBe(bundle.entries.length);
+    expect(second.counts.grammars.add).toBe(0);
+    expect(second.counts.grammars.skip).toBe(bundle.grammars.length);
+    expect(await db.count('entries')).toBe(bundle.entries.length);
+  });
+
+  it('skips duplicates in skip mode and overwrites them in overwrite mode', async () => {
+    await init();
+    const entry = await createEntry({
+      languageId: 'en',
+      headword: 'override-test',
+      readings: {},
+      meanings: { zh: ['原始意思'] },
+    });
+    const bundle = await exportDataBundle();
+    await updateEntry(entry.id, { meanings: { zh: ['本地修改'] } });
+
+    const skipped = await applyImportBundle(bundle, 'skip');
+    expect(skipped.counts.entries.skip).toBe(bundle.entries.length);
+    expect((await getEntry(entry.id))?.meanings.zh).toEqual(['本地修改']);
+
+    const overwritten = await applyImportBundle(bundle, 'overwrite');
+    expect(overwritten.counts.entries.overwrite).toBe(bundle.entries.length);
+    expect((await getEntry(entry.id))?.meanings.zh).toEqual(['原始意思']);
+  });
+
+  it('keeps settings unchanged in add-only mode', async () => {
+    await init();
+    const bundle = await exportDataBundle();
+    await updateSettings({ pageSize: 99 });
+
+    const result = await applyImportBundle(bundle, 'add-only');
+    expect(result.counts.settings).toBe('keep');
+    expect(result.settings).toBeUndefined();
+    expect((await getSettings()).pageSize).toBe(99);
+  });
+
+  it('validates JSON and schema versions', async () => {
+    await init();
+    const bundle = await buildExportBundle();
+    const parsed = parseImportBundle(JSON.stringify(bundle));
+    expect(parsed.schemaVersion).toBe('1.0');
+    expect(parsed.entries).toHaveLength(bundle.entries.length);
+
+    expect(() => parseImportBundle('{')).toThrow(ImportValidationError);
+    expect(() =>
+      parseImportBundle(JSON.stringify({ ...bundle, schemaVersion: '9.9' })),
+    ).toThrow(ImportValidationError);
+  });
+});
+
+describe('clear and restore', () => {
+  it('clears only user data and keeps built-in entries and concepts', async () => {
+    await init();
+    const entry = await createEntry({
+      languageId: 'en',
+      headword: 'user-entry',
+      readings: {},
+      meanings: { zh: ['使用者詞條'] },
+    });
+    await addFavorite(entry.id);
+    await createGrammar({
+      languageId: 'ja',
+      title: 'ている形',
+      structure: 'V + ている',
+      explanation: '表示動作正在進行。',
+    });
+    await putConcept({
+      id: 'user-concept',
+      label: '使用者概念',
+      entryIds: [entry.id],
+      languageMap: { en: entry.id },
+    });
+    await createTag({ name: '使用者標籤', color: '#ffffff', scope: 'entry' });
+    await updateSettings({ lastExportAt: '2027-01-02T00:00:00.000Z' });
+
+    const result = await clearUserData();
+    expect(result.entries).toBe(1);
+    expect(result.grammars).toBe(1);
+    expect(result.favorites).toBe(1);
+    expect(result.concepts).toBe(1);
+    expect(result.tags).toBe(1);
+
+    expect(await getEntry(entry.id)).toBeUndefined();
+    expect(await getEntry('builtin-greeting-yue')).toBeDefined();
+    expect(await listEntries()).toHaveLength(19);
+    const concepts = await listConcepts();
+    expect(concepts).toHaveLength(1);
+    expect(concepts[0]?.id).toBe('builtin-concept-greeting');
+    const db = await getDatabase();
+    expect(await db.count('grammars')).toBe(0);
+    expect(await db.count('favorites')).toBe(0);
+    expect(await db.count('tags')).toBe(0);
+    expect((await getSettings()).lastExportAt).toBeNull();
+  });
+
+  it('clears all records but keeps languages and templates, then restores built-ins', async () => {
+    await init();
+    const result = await clearAllData();
+    expect(result.entries).toBe(19);
+    expect(result.concepts).toBe(1);
+
+    const db = await getDatabase();
+    expect(await db.count('entries')).toBe(0);
+    expect(await db.count('grammars')).toBe(0);
+    expect(await db.count('favorites')).toBe(0);
+    expect(await db.count('concepts')).toBe(0);
+    expect(await db.count('tags')).toBe(0);
+    expect(await db.count('languages')).toBe(19);
+    expect(await db.count('fieldTemplates')).toBe(19);
+
+    const restored = await restoreBuiltinDictionary(seedLoader);
+    expect(restored.restoredEntries).toBe(19);
+    expect(await db.count('entries')).toBe(19);
+    expect(await db.count('concepts')).toBe(1);
+  });
+
+  it('keeps a conflicting user entry when restoring the built-in dictionary', async () => {
+    await init();
+    await deleteEntry('builtin-greeting-yue');
+
+    const userEntry = await createEntry({
+      languageId: 'yue',
+      headword: '你好',
+      readings: { yueping: 'nei5 hou2' },
+      meanings: { zh: ['你好（見面問候語）'], en: ['hello', 'hi'] },
+      pos: '感嘆詞',
+      type: '短語',
+      tone: '5-2',
+    });
+
+    const restored = await restoreBuiltinDictionary(seedLoader);
+    expect(restored.skippedEntries).toBe(1);
+    expect(restored.restoredEntries).toBe(18);
+    expect(await getEntry('builtin-greeting-yue')).toBeUndefined();
+    expect((await getEntry(userEntry.id))?.headword).toBe('你好');
+    expect(await listEntries()).toHaveLength(19);
+
+    const concepts = await getConceptsForEntry(userEntry.id);
+    expect(concepts.map((concept) => concept.id)).toContain('builtin-concept-greeting');
+    const greeting = concepts.find((concept) => concept.id === 'builtin-concept-greeting');
+    expect(greeting?.languageMap.yue).toBe(userEntry.id);
+  });
+});
