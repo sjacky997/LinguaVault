@@ -42,6 +42,7 @@ export interface Entry {
   languageId: string;
   headword: string;
   headwordNormalized: string;
+  entryKey: string;
   readings: Record<string, string>;
   meanings: Record<string, string[]>;
   pos?: string;
@@ -68,6 +69,7 @@ export interface Concept {
 export interface Grammar {
   id: string;
   languageId: string;
+  grammarKey: string;
   title: string;
   structure: string;
   explanation: string;
@@ -90,6 +92,7 @@ export type TagScope = 'entry' | 'grammar' | 'favorite';
 export interface Tag {
   id: string;
   name: string;
+  nameNormalized: string;
   color: string;
   scope: TagScope;
 }

@@ -1,0 +1,203 @@
+import type { IDBPDatabase } from 'idb';
+import type { Concept, FieldTemplate, Language } from '../models/types';
+import { buildEntryKey } from '../lib/normalize';
+import { buildEntryRecord } from './records';
+import type { LinguaVaultDB } from './schema';
+import type { NewEntryInput } from './records';
+
+export type BuiltinEntrySeed = Omit<NewEntryInput, 'id'> & { id: string };
+
+export interface SeedData {
+  languages: Language[];
+  fieldTemplates: FieldTemplate[];
+  entries: BuiltinEntrySeed[];
+  concepts: Concept[];
+}
+
+export type SeedLoader = () => Promise<SeedData>;
+
+/** Fixed timestamp keeps built-in data deterministic across installs and exports. */
+export const BUILTIN_TIMESTAMP = '2027-01-02T00:00:00.000Z';
+
+function documentBase(): string {
+  if (typeof document === 'undefined') return 'http://localhost/';
+  try {
+    const url = new URL(document.baseURI);
+    url.hash = '';
+    url.search = '';
+    return url.href;
+  } catch {
+    return 'http://localhost/';
+  }
+}
+
+async function fetchSeedFile<T>(file: string): Promise<T> {
+  const url = new URL(`data/${file}`, documentBase());
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(
+      `[LinguaVault] 無法載入內建資料 data/${file}（HTTP ${response.status}）。`,
+    );
+  }
+  return (await response.json()) as T;
+}
+
+export async function loadSeedDataFromPublic(): Promise<SeedData> {
+  const [languages, fieldTemplates, entries, concepts] = await Promise.all([
+    fetchSeedFile<Language[]>('languages.json'),
+    fetchSeedFile<FieldTemplate[]>('field-templates.json'),
+    fetchSeedFile<BuiltinEntrySeed[]>('builtin-entries.json'),
+    fetchSeedFile<Concept[]>('builtin-concepts.json'),
+  ]);
+  return { languages, fieldTemplates, entries, concepts };
+}
+
+export function validateSeedData(data: SeedData): void {
+  const languageIds = new Set<string>();
+  for (const language of data.languages) {
+    if (!language.id) throw new Error('[LinguaVault] 內建語言缺少 id。');
+    if (languageIds.has(language.id)) {
+      throw new Error(`[LinguaVault] 內建語言 id 重複：${language.id}。`);
+    }
+    languageIds.add(language.id);
+  }
+
+  const templateIds = new Set<string>();
+  for (const template of data.fieldTemplates) {
+    if (templateIds.has(template.id)) {
+      throw new Error(`[LinguaVault] 欄位模板 id 重複：${template.id}。`);
+    }
+    templateIds.add(template.id);
+    if (!languageIds.has(template.languageId)) {
+      throw new Error(`[LinguaVault] 欄位模板 ${template.id} 指向不存在的語言 ${template.languageId}。`);
+    }
+  }
+
+  for (const language of data.languages) {
+    if (!templateIds.has(language.fieldTemplateId)) {
+      throw new Error(
+        `[LinguaVault] 語言 ${language.id} 的欄位模板 ${language.fieldTemplateId} 不存在。`,
+      );
+    }
+  }
+
+  const entryIds = new Set<string>();
+  const entryKeys = new Set<string>();
+  for (const entry of data.entries) {
+    if (!entry.id) throw new Error('[LinguaVault] 內建詞條缺少 id。');
+    if (entryIds.has(entry.id)) {
+      throw new Error(`[LinguaVault] 內建詞條 id 重複：${entry.id}。`);
+    }
+    if (!languageIds.has(entry.languageId)) {
+      throw new Error(`[LinguaVault] 詞條 ${entry.id} 指向不存在的語言 ${entry.languageId}。`);
+    }
+    if (!entry.headword?.trim()) {
+      throw new Error(`[LinguaVault] 詞條 ${entry.id} 缺少 headword。`);
+    }
+    const key = buildEntryKey({
+      languageId: entry.languageId,
+      headword: entry.headword,
+      readings: entry.readings ?? {},
+      pos: entry.pos,
+      type: entry.type,
+    });
+    if (entryKeys.has(key)) {
+      throw new Error(`[LinguaVault] 內建詞條唯一鍵重複：${entry.headword}（${entry.languageId}）。`);
+    }
+    entryKeys.add(key);
+    entryIds.add(entry.id);
+  }
+
+  const entriesById = new Map(data.entries.map((entry) => [entry.id, entry]));
+  const conceptIds = new Set<string>();
+  for (const concept of data.concepts) {
+    if (conceptIds.has(concept.id)) {
+      throw new Error(`[LinguaVault] 概念 id 重複：${concept.id}。`);
+    }
+    conceptIds.add(concept.id);
+
+    for (const entryId of concept.entryIds) {
+      if (!entryIds.has(entryId)) {
+        throw new Error(`[LinguaVault] 概念 ${concept.id} 指向不存在的詞條 ${entryId}。`);
+      }
+    }
+    for (const [languageId, entryId] of Object.entries(concept.languageMap)) {
+      if (!languageIds.has(languageId)) {
+        throw new Error(`[LinguaVault] 概念 ${concept.id} 的 languageMap 指向不存在的語言 ${languageId}。`);
+      }
+      const entry = entriesById.get(entryId);
+      if (!entry) {
+        throw new Error(`[LinguaVault] 概念 ${concept.id} 的 languageMap 指向不存在的詞條 ${entryId}。`);
+      }
+      if (entry.languageId !== languageId) {
+        throw new Error(
+          `[LinguaVault] 概念 ${concept.id} 的 languageMap 語言不符：${languageId} → ${entryId}。`,
+        );
+      }
+    }
+  }
+}
+
+export async function writeBuiltinData(
+  db: IDBPDatabase<LinguaVaultDB>,
+  data: SeedData,
+): Promise<void> {
+  const transaction = db.transaction(
+    ['languages', 'fieldTemplates', 'entries', 'concepts'],
+    'readwrite',
+  );
+  const operations: Promise<unknown>[] = [];
+
+  for (const language of data.languages) {
+    operations.push(transaction.objectStore('languages').put(language));
+  }
+  for (const template of data.fieldTemplates) {
+    operations.push(transaction.objectStore('fieldTemplates').put(template));
+  }
+  for (const seed of data.entries) {
+    const record = buildEntryRecord(seed, {
+      id: seed.id,
+      source: 'builtin',
+      createdAt: BUILTIN_TIMESTAMP,
+      updatedAt: BUILTIN_TIMESTAMP,
+    });
+    operations.push(transaction.objectStore('entries').put(record));
+  }
+  for (const concept of data.concepts) {
+    operations.push(transaction.objectStore('concepts').put(concept));
+  }
+
+  await Promise.all(operations);
+  await transaction.done;
+}
+
+/**
+ * Loads and writes the built-in data only when the database has no languages.
+ * Reopening an existing database therefore never overwrites user edits.
+ */
+export async function ensureBuiltinData(
+  db: IDBPDatabase<LinguaVaultDB>,
+  loader: SeedLoader = loadSeedDataFromPublic,
+): Promise<boolean> {
+  const languageCount = await db.count('languages');
+  if (languageCount > 0) return false;
+
+  const data = await loader();
+  validateSeedData(data);
+  await writeBuiltinData(db, data);
+  return true;
+}
+
+/**
+ * Explicitly re-writes built-in languages, field templates, words and concepts.
+ * Used by the future "restore built-in data" action; it does not delete user data.
+ */
+export async function restoreBuiltinData(
+  db: IDBPDatabase<LinguaVaultDB>,
+  loader: SeedLoader = loadSeedDataFromPublic,
+): Promise<SeedData> {
+  const data = await loader();
+  validateSeedData(data);
+  await writeBuiltinData(db, data);
+  return data;
+}

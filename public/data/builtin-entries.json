@@ -1,0 +1,193 @@
+[
+  {
+    "id": "builtin-greeting-yue",
+    "languageId": "yue",
+    "headword": "你好",
+    "readings": { "yueping": "nei5 hou2" },
+    "meanings": { "zh": ["你好（見面問候語）"], "en": ["hello", "hi"] },
+    "pos": "感嘆詞",
+    "type": "短語",
+    "tone": "5-2",
+    "usage": "見面時的問候語。"
+  },
+  {
+    "id": "builtin-greeting-hak",
+    "languageId": "hak",
+    "headword": "你好",
+    "readings": { "hakkaPinyin": "ngi ho" },
+    "meanings": { "zh": ["你好（見面問候語）"], "en": ["hello", "hi"] },
+    "pos": "感嘆詞",
+    "type": "短語",
+    "usage": "見面時的問候語。"
+  },
+  {
+    "id": "builtin-greeting-en",
+    "languageId": "en",
+    "headword": "hello",
+    "readings": { "ipa": "həˈloʊ" },
+    "meanings": { "zh": ["你好；嗨"], "en": ["hello", "hi"] },
+    "pos": "感嘆詞",
+    "type": "詞",
+    "usage": "最常見的英語問候語。"
+  },
+  {
+    "id": "builtin-greeting-ja",
+    "languageId": "ja",
+    "headword": "こんにちは",
+    "readings": { "kana": "こんにちは" },
+    "meanings": { "zh": ["你好；您好"], "en": ["hello", "hi"] },
+    "pos": "感嘆詞",
+    "type": "短語",
+    "usage": "日間見面時的標準問候語，較正式。"
+  },
+  {
+    "id": "builtin-greeting-ko",
+    "languageId": "ko",
+    "headword": "안녕하세요",
+    "readings": { "romaja": "annyeonghaseyo" },
+    "meanings": { "zh": ["你好（敬語）"], "en": ["hello"] },
+    "pos": "感嘆詞",
+    "type": "短語",
+    "usage": "韓語中最常見的敬語問候。"
+  },
+  {
+    "id": "builtin-greeting-es",
+    "languageId": "es",
+    "headword": "hola",
+    "readings": {},
+    "meanings": { "zh": ["你好；嗨"], "en": ["hello", "hi"] },
+    "pos": "感嘆詞",
+    "type": "詞",
+    "usage": "西班牙語中最通用的問候語。"
+  },
+  {
+    "id": "builtin-greeting-ar",
+    "languageId": "ar",
+    "headword": "مرحبا",
+    "readings": { "diacritics": "مَرْحَبًا" },
+    "meanings": { "zh": ["你好；歡迎"], "en": ["hello", "welcome"] },
+    "pos": "感嘆詞",
+    "type": "詞",
+    "usage": "常見的問候語，也可用來表示歡迎。"
+  },
+  {
+    "id": "builtin-greeting-fr",
+    "languageId": "fr",
+    "headword": "bonjour",
+    "readings": {},
+    "meanings": { "zh": ["你好；早安"], "en": ["hello", "good morning"] },
+    "pos": "感嘆詞",
+    "type": "詞",
+    "usage": "日間見面時使用，帶有尊敬意味。"
+  },
+  {
+    "id": "builtin-greeting-de",
+    "languageId": "de",
+    "headword": "hallo",
+    "readings": {},
+    "meanings": { "zh": ["你好；嗨"], "en": ["hello", "hi"] },
+    "pos": "感嘆詞",
+    "type": "詞",
+    "usage": "德語中最常見的問候語。"
+  },
+  {
+    "id": "builtin-greeting-ru",
+    "languageId": "ru",
+    "headword": "привет",
+    "readings": { "romanization": "privet" },
+    "meanings": { "zh": ["你好（非正式）"], "en": ["hello", "hi"] },
+    "pos": "感嘆詞",
+    "type": "詞",
+    "usage": "用於朋友或熟人之間的非正式問候。"
+  },
+  {
+    "id": "builtin-greeting-hi",
+    "languageId": "hi",
+    "headword": "नमस्ते",
+    "readings": { "romanization": "namaste" },
+    "meanings": { "zh": ["你好；合十問候"], "en": ["hello", "greetings"] },
+    "pos": "感嘆詞",
+    "type": "詞",
+    "usage": "雙手合十的傳統問候語，也常用於道別。"
+  },
+  {
+    "id": "builtin-greeting-hu",
+    "languageId": "hu",
+    "headword": "szia",
+    "readings": {},
+    "meanings": { "zh": ["你好；嗨"], "en": ["hello", "hi"] },
+    "pos": "感嘆詞",
+    "type": "詞",
+    "usage": "匈牙利語中較非正式的問候語。"
+  },
+  {
+    "id": "builtin-greeting-th",
+    "languageId": "th",
+    "headword": "สวัสดี",
+    "readings": { "romanization": "sawatdi" },
+    "meanings": { "zh": ["你好"], "en": ["hello", "greetings"] },
+    "pos": "感嘆詞",
+    "type": "詞",
+    "usage": "泰語的標準問候語，常配合合十禮使用。"
+  },
+  {
+    "id": "builtin-greeting-sw",
+    "languageId": "sw",
+    "headword": "habari",
+    "readings": {},
+    "meanings": { "zh": ["你好；近況可好"], "en": ["hello", "how are you"] },
+    "pos": "感嘆詞",
+    "type": "詞",
+    "usage": "史瓦希利語中常見的問候語。"
+  },
+  {
+    "id": "builtin-greeting-vi",
+    "languageId": "vi",
+    "headword": "xin chào",
+    "readings": {},
+    "meanings": { "zh": ["你好"], "en": ["hello"] },
+    "pos": "感嘆詞",
+    "type": "短語",
+    "usage": "越南語的標準問候語。"
+  },
+  {
+    "id": "builtin-greeting-pl",
+    "languageId": "pl",
+    "headword": "cześć",
+    "readings": {},
+    "meanings": { "zh": ["你好；嗨"], "en": ["hello", "hi"] },
+    "pos": "感嘆詞",
+    "type": "詞",
+    "usage": "波蘭語中較非正式的問候語。"
+  },
+  {
+    "id": "builtin-greeting-el",
+    "languageId": "el",
+    "headword": "γεια σου",
+    "readings": { "romanization": "geia sou" },
+    "meanings": { "zh": ["你好"], "en": ["hello"] },
+    "pos": "感嘆詞",
+    "type": "短語",
+    "usage": "希臘語中對熟人的問候語。"
+  },
+  {
+    "id": "builtin-greeting-he",
+    "languageId": "he",
+    "headword": "שלום",
+    "readings": { "niqqud": "שָׁלוֹם" },
+    "meanings": { "zh": ["你好；平安"], "en": ["hello", "peace"] },
+    "pos": "感嘆詞",
+    "type": "詞",
+    "usage": "希伯來語的問候與道別語，也帶有「平安」的意思。"
+  },
+  {
+    "id": "builtin-greeting-la",
+    "languageId": "la",
+    "headword": "salve",
+    "readings": {},
+    "meanings": { "zh": ["你好；萬安"], "en": ["hello", "greetings"] },
+    "pos": "感嘆詞",
+    "type": "詞",
+    "usage": "拉丁語的問候語。"
+  }
+]

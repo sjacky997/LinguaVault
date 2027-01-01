@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LANGUAGES } from '../src/data/languages';
-import { FIELD_TEMPLATES, FIELD_TEMPLATE_BY_ID } from '../src/data/fieldTemplates';
+import { FIELD_TEMPLATES, FIELD_TEMPLATE_BY_ID, READING_FIELD_KEYS } from '../src/data/fieldTemplates';
 
 describe('built-in languages', () => {
   it('contains the 19 planned languages', () => {
@@ -53,6 +53,23 @@ describe('field templates', () => {
 
   it('adds Cantonese Jyutping fields', () => {
     expect(keys('yue')).toEqual(expect.arrayContaining(['yueping', 'tone']));
+  });
+
+  it('adds an optional romanization fallback for languages without one', () => {
+    for (const id of ['es', 'fr', 'de', 'ru', 'hi', 'hu', 'th', 'sw', 'vi', 'pl', 'el', 'la']) {
+      expect(keys(id)).toEqual(expect.arrayContaining(['romanization']));
+    }
+  });
+
+  it('maps reading fields separately from the top-level tone value', () => {
+    expect(READING_FIELD_KEYS.has('kana')).toBe(true);
+    expect(READING_FIELD_KEYS.has('romanization')).toBe(true);
+    expect(READING_FIELD_KEYS.has('tone')).toBe(false);
+    for (const key of READING_FIELD_KEYS) {
+      expect(FIELD_TEMPLATES.some((template) => template.fields.some((field) => field.key === key))).toBe(
+        true,
+      );
+    }
   });
 
   it('keeps language-specific fields optional', () => {

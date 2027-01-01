@@ -1,0 +1,48 @@
+[
+  {
+    "id": "builtin-concept-greeting",
+    "label": "問候",
+    "entryIds": [
+      "builtin-greeting-yue",
+      "builtin-greeting-hak",
+      "builtin-greeting-en",
+      "builtin-greeting-ja",
+      "builtin-greeting-ko",
+      "builtin-greeting-es",
+      "builtin-greeting-ar",
+      "builtin-greeting-fr",
+      "builtin-greeting-de",
+      "builtin-greeting-ru",
+      "builtin-greeting-hi",
+      "builtin-greeting-hu",
+      "builtin-greeting-th",
+      "builtin-greeting-sw",
+      "builtin-greeting-vi",
+      "builtin-greeting-pl",
+      "builtin-greeting-el",
+      "builtin-greeting-he",
+      "builtin-greeting-la"
+    ],
+    "languageMap": {
+      "yue": "builtin-greeting-yue",
+      "hak": "builtin-greeting-hak",
+      "en": "builtin-greeting-en",
+      "ja": "builtin-greeting-ja",
+      "ko": "builtin-greeting-ko",
+      "es": "builtin-greeting-es",
+      "ar": "builtin-greeting-ar",
+      "fr": "builtin-greeting-fr",
+      "de": "builtin-greeting-de",
+      "ru": "builtin-greeting-ru",
+      "hi": "builtin-greeting-hi",
+      "hu": "builtin-greeting-hu",
+      "th": "builtin-greeting-th",
+      "sw": "builtin-greeting-sw",
+      "vi": "builtin-greeting-vi",
+      "pl": "builtin-greeting-pl",
+      "el": "builtin-greeting-el",
+      "he": "builtin-greeting-he",
+      "la": "builtin-greeting-la"
+    }
+  }
+]
