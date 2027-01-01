@@ -5,13 +5,13 @@ Local-first multilingual dictionary, vocabulary vault, and grammar notebook.
 
 所有資料存放在瀏覽器的 IndexedDB，不需要帳號、後端或雲端服務；可離線使用，並以 JSON 匯出／匯入備份。
 
-> 目前版本為 **v0.6.0（M0–M6）**：資料模型、專案骨架、路由、主題、IndexedDB 資料層、詞條管理、跨欄位搜尋、收藏管理與語法筆記已完成；M7 起會加入 Dashboard 圖表。
+> 目前版本為 **v0.7.0（M0–M7）**：資料模型、專案骨架、路由、主題、IndexedDB 資料層、詞條管理、跨欄位搜尋、收藏管理、語法筆記與 Dashboard 視覺化已完成；M8 起會加入匯出、匯入與清除功能。
 
 ## 預覽
 
-Dashboard（深色主題；統計來自 IndexedDB）：
+Dashboard（Chart.js 圖表；統計與圖表資料來自 IndexedDB）：
 
-![Dashboard（深色主題）](docs/screenshots/dashboard.png)
+![Dashboard](docs/screenshots/dashboard.png)
 
 語言資料庫的語言標籤分頁、篩選與排序（淺色主題）：
 
@@ -64,8 +64,8 @@ Dashboard（深色主題；統計來自 IndexedDB）：
 | M4 | 搜尋頁與索引 Worker | ✅ 完成 |
 | M5 | 收藏頁 | ✅ 完成 |
 | M6 | 語法頁 | ✅ 完成 |
-| M7 | Dashboard 可視化 | 下一步 |
-| M8 | 設定頁：匯出、匯入、清除 | 規劃中 |
+| M7 | Dashboard 可視化 | ✅ 完成 |
+| M8 | 設定頁：匯出、匯入、清除 | 下一步 |
 | M9 | PWA、效能、可訪問性、RTL | 規劃中 |
 | M10 | 測試、文件、v1.0 發佈 | 規劃中 |
 
@@ -98,7 +98,7 @@ npm run typecheck  # 只做型別檢查
 - 詞條與語法點各以 `entryKey`／`grammarKey` 作 unique index 去重，重複寫入會拋出 `DuplicateRecordError`。
 - 存取 API 位於 `src/db/`：`listLanguages`、`createEntry`、`updateEntry`、`deleteEntry`、`createGrammar`、`addFavorite`、`getSettings`、`getDataStats` 等；刪除詞條會同步移除收藏與概念參照。
 - Dashboard 與 Settings 已接上資料層；主題選擇會同步寫入 `settings.theme`。
-- `npm test` 目前有 66 個單元測試，涵蓋 seed、CRUD、unique index、去重、正規化、表單映射、搜尋索引、收藏分組與語法分組。
+- `npm test` 目前有 69 個單元測試，涵蓋 seed、CRUD、unique index、去重、正規化、表單映射、搜尋索引、收藏分組、語法分組與 Dashboard 聚合。
 
 ## 詞條管理（M3）
 
@@ -140,6 +140,15 @@ npm run typecheck  # 只做型別檢查
 - 刪除語法點需要二次確認。
 - Dashboard 的語法數量會反映新增與刪除。
 - 分組邏輯位於 `src/lib/grammarGroups.ts`，並有單元測試覆蓋。
+
+## Dashboard 視覺化（M7）
+
+- 統計卡顯示詞條、語法、收藏與啟用語言數量。
+- Chart.js 長條圖顯示各語言詞彙量與語法量；圓餅圖顯示詞性分佈，可切換全部語言或指定語言。
+- 熱門標籤雲聚合詞條、語法點與收藏的標籤；最近新增詞條顯示 5 筆並可點擊進入詳情。
+- 進入 Dashboard 時從 IndexedDB 重新讀取資料；在詞條、語法或收藏頁變更後返回即可看到更新。
+- 無資料時顯示引導用的空狀態；圖表配色會跟隨淺色／深色主題更新；行動版長條圖可水平滾動以查看全部語言標籤。
+- 內建詞條時間戳修正為 `2027-01-01T00:00:00.000Z`，舊安裝中未被編輯的內建詞條會自動遷移，避免新詞條在「最近新增」排序中落後於內建資料。
 
 ## 技術選型
 

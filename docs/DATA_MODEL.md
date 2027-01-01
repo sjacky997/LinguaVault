@@ -204,7 +204,7 @@ grammarKey = languageId + '|' + normalize(title) + '|' + normalize(structure)
 {
   "schemaVersion": "1.0",
   "exportedAt": "2027-01-02T03:01:36.000Z",
-  "appVersion": "0.6.0",
+  "appVersion": "0.7.0",
   "languages": [],
   "fieldTemplates": [],
   "entries": [],
@@ -255,7 +255,7 @@ grammarKey = languageId + '|' + normalize(title) + '|' + normalize(structure)
 - IndexedDB 名稱：`linguavault`，版本 `1`，共 8 個 stores：`languages`、`fieldTemplates`、`entries`、`concepts`、`grammars`、`favorites`、`tags`、`settings`。
 - `public/data/` 為內建資料來源：`languages.json`、`field-templates.json`、`builtin-entries.json`、`builtin-concepts.json`。
 - 首次啟動（`languages` store 為空）會載入上述 JSON；之後啟動只確保 `settings` 存在，不會覆蓋使用者資料。
-- 內建詞庫目前包含 19 個語言的「問候」詞條與 1 個跨語言概念「問候」，來源標記為 `builtin`，時間戳固定為 `2027-01-02T00:00:00.000Z`。
+- 內建詞庫目前包含 19 個語言的「問候」詞條與 1 個跨語言概念「問候」，來源標記為 `builtin`，時間戳固定為 `2027-01-01T00:00:00.000Z`（舊版以 `2027-01-02T00:00:00.000Z` 建立的未修改內建詞條會在啟動時遷移）。
 - 刪除詞條時會在同一交易內移除對應收藏，並清理概念中的 `entryIds` 與 `languageMap` 參照。
 - 資料存取 API 位於 `src/db/`：`entries.ts`、`grammars.ts`、`favorites.ts`、`concepts.ts`、`tags.ts`、`settings.ts`、`languages.ts`、`stats.ts`。
 - `restoreBuiltinData()` 會重新寫入內建資料但不刪除使用者資料，供 M8 的「恢復內建詞庫」使用。
