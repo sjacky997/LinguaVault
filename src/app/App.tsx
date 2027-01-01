@@ -2,6 +2,7 @@ import { Route, Router, Switch } from 'wouter';
 import { useHashLocation } from 'wouter/use-hash-location';
 import { AppShell } from '../components/AppShell';
 import { DashboardPage } from '../pages/DashboardPage';
+import { EntryDetailPage } from '../pages/EntryDetailPage';
 import { FavoritesPage } from '../pages/FavoritesPage';
 import { GrammarPage } from '../pages/GrammarPage';
 import { LanguagesPage } from '../pages/LanguagesPage';
@@ -17,6 +18,8 @@ export function App() {
           <Route path="/" component={DashboardPage} />
           <Route path="/search" component={SearchPage} />
           <Route path="/favorites" component={FavoritesPage} />
+          <Route path="/languages/:languageId/entries/:entryId" component={EntryDetailPage} />
+          <Route path="/languages/:languageId" component={LanguagesPage} />
           <Route path="/languages" component={LanguagesPage} />
           <Route path="/grammar" component={GrammarPage} />
           <Route path="/settings" component={SettingsPage} />
