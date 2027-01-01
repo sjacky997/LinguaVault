@@ -1,6 +1,6 @@
 # LinguaVault 資料模型（DATA_MODEL）
 
-文件版本：v1.0（M0）
+文件版本：v1.1（M0–M3）
 最後更新：2027-01-02
 
 本文件定義 LinguaVault v1.0 的資料結構、欄位模板、唯一鍵與正規化規則。實作型別位於 `src/models/types.ts`，內建語言清單位於 `src/data/languages.ts`。
@@ -55,7 +55,7 @@
 
 ### 3.2 通用核心欄位
 
-`headword`（詞彙）、`meanings`（意思）、`pos`（詞性）、`type`（類型）、`examples`（例子）、`synonyms`（同義詞）、`antonyms`（反義詞）、`usage`（用法）。
+`headword`（詞彙）、`meanings`（意思）、`pos`（詞性）、`type`（類型）、`examples`（例子）、`synonyms`（同義詞）、`antonyms`（反義詞）、`usage`（用法）。所有語言另有可選的共用欄位 `tags`（標籤）。
 
 ### 3.3 語言特定欄位
 
@@ -69,6 +69,7 @@
 | 英語 `en` | 音標 `ipa`（可選） |
 | 韓語 `ko` | 羅馬拼音 `romaja`（可選） |
 | 其他語言（`es`、`fr`、`de`、`ru`、`hi`、`hu`、`th`、`sw`、`vi`、`pl`、`el`、`la`） | 通用核心欄位 + 羅馬拼音 `romanization`（可選） |
+| 所有語言 | 標籤 `tags`（可選；表單以逗號分隔輸入） |
 
 > 原則：所有語言都共用核心欄位；語言差異優先放入 `readings`（讀音）與 `extended`（擴充 JSON），避免頻繁變更 schema。
 
@@ -203,7 +204,7 @@ grammarKey = languageId + '|' + normalize(title) + '|' + normalize(structure)
 {
   "schemaVersion": "1.0",
   "exportedAt": "2027-01-02T03:01:36.000Z",
-  "appVersion": "0.2.0",
+  "appVersion": "0.3.0",
   "languages": [],
   "fieldTemplates": [],
   "entries": [],
@@ -258,3 +259,18 @@ grammarKey = languageId + '|' + normalize(title) + '|' + normalize(structure)
 - 刪除詞條時會在同一交易內移除對應收藏，並清理概念中的 `entryIds` 與 `languageMap` 參照。
 - 資料存取 API 位於 `src/db/`：`entries.ts`、`grammars.ts`、`favorites.ts`、`concepts.ts`、`tags.ts`、`settings.ts`、`languages.ts`、`stats.ts`。
 - `restoreBuiltinData()` 會重新寫入內建資料但不刪除使用者資料，供 M8 的「恢復內建詞庫」使用。
+
+## 14. M3 實作附註
+
+- 詞條表單依 `FieldTemplate.fields` 產生，欄位映射如下：
+  - `headword`、`meanings`、`pos`、`type`、`examples`、`synonyms`、`antonyms`、`usage`、`tags` 對應 `Entry` 的同名欄位。
+  - `tone` 對應 `Entry.tone`。
+  - 其他語言特定欄位（`kana`、`yueping`、`ipa`、`romanization` 等，見 `READING_FIELD_KEYS`）對應 `Entry.readings`。
+  - 未識別的模板欄位對應 `Entry.extended`。
+- `meanings` 在表單中以「語言代碼 + 多行文字」呈現，儲存時轉成 `Record<string, string[]>`；同義詞、反義詞、標籤以半形或全形逗號分隔。
+- 新增與編輯共用同一個表單；驗證規則為詞彙必填、至少填寫一個意思。重複唯一鍵會顯示 `DuplicateRecordError` 的訊息。
+- 刪除詞條需要二次確認；刪除時同步移除收藏與概念參照。
+- 路由：語言資料庫 `/languages/:languageId`、詞條詳情 `/languages/:languageId/entries/:entryId`。
+- 篩選：詞性、類型、標籤；排序：新增時間（新→舊）、詞彙（A→Z）、讀音（A→Z）。
+- 詞條詳情顯示完整欄位、收藏按鈕與跨語言概念連結；收藏狀態儲存在 `favorites`，M4 搜尋與 M5 收藏頁會重用同一批資料。
+- 表單轉換與驗證邏輯位於 `src/lib/entryForm.ts`，不依賴瀏覽器，已有單元測試覆蓋。

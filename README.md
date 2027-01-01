@@ -5,17 +5,25 @@ Local-first multilingual dictionary, vocabulary vault, and grammar notebook.
 
 所有資料存放在瀏覽器的 IndexedDB，不需要帳號、後端或雲端服務；可離線使用，並以 JSON 匯出／匯入備份。
 
-> 目前版本為 **v0.2.0（M0–M2）**：資料模型、專案骨架、路由、主題與 IndexedDB 資料層已完成；M3 起會加入詞條 CRUD。
+> 目前版本為 **v0.3.0（M0–M3）**：資料模型、專案骨架、路由、主題、IndexedDB 資料層與詞條管理已完成；M4 起會加入跨欄位搜尋。
 
 ## 預覽
 
-M2 資料層畫面（深色主題；Dashboard 統計來自 IndexedDB）：
+Dashboard（深色主題；統計來自 IndexedDB）：
 
 ![Dashboard（深色主題）](docs/screenshots/dashboard.png)
 
-語言資料庫的語言標籤分頁與欄位模板（淺色主題）：
+語言資料庫的語言標籤分頁、篩選與排序（淺色主題）：
 
 ![語言資料庫（淺色主題）](docs/screenshots/languages.png)
+
+詞條詳情：完整欄位、收藏與跨語言概念連結：
+
+![詞條詳情](docs/screenshots/entry-detail.png)
+
+新增詞條表單：依語言欄位模板顯示（日語顯示平假名與語調）：
+
+![新增詞條表單](docs/screenshots/entry-form.png)
 
 行動版版面（響應式側邊欄／底部導覽）：
 
@@ -30,8 +38,8 @@ M2 資料層畫面（深色主題；Dashboard 統計來自 IndexedDB）：
 | M0 | 需求定稿、資料模型、欄位模板 | ✅ 完成 |
 | M1 | 專案腳手架、路由、佈局、主題 | ✅ 完成 |
 | M2 | IndexedDB 層、Schema、內建 JSON 載入 | ✅ 完成 |
-| M3 | 語言標籤分頁、詞條 CRUD、欄位模板 | 下一步 |
-| M4 | 搜尋頁與索引 Worker | 規劃中 |
+| M3 | 語言標籤分頁、詞條 CRUD、欄位模板 | ✅ 完成 |
+| M4 | 搜尋頁與索引 Worker | 下一步 |
 | M5 | 收藏頁 | 規劃中 |
 | M6 | 語法頁 | 規劃中 |
 | M7 | Dashboard 可視化 | 規劃中 |
@@ -68,7 +76,17 @@ npm run typecheck  # 只做型別檢查
 - 詞條與語法點各以 `entryKey`／`grammarKey` 作 unique index 去重，重複寫入會拋出 `DuplicateRecordError`。
 - 存取 API 位於 `src/db/`：`listLanguages`、`createEntry`、`updateEntry`、`deleteEntry`、`createGrammar`、`addFavorite`、`getSettings`、`getDataStats` 等；刪除詞條會同步移除收藏與概念參照。
 - Dashboard 與 Settings 已接上資料層；主題選擇會同步寫入 `settings.theme`。
-- `npm test` 目前有 36 個單元測試，涵蓋 seed、CRUD、unique index、去重與正規化。
+- `npm test` 目前有 43 個單元測試，涵蓋 seed、CRUD、unique index、去重、正規化與表單映射。
+
+## 詞條管理（M3）
+
+- 語言標籤分頁使用路由 `#/languages/:languageId`，切換時不重新載入頁面，也支援鍵盤左右方向鍵。
+- 每個語言列表可按詞性、類型、標籤篩選，並按新增時間、詞彙或讀音排序。
+- 新增／編輯共用同一對話框，欄位由該語言的欄位模板產生：日語有平假名／語調，粵語有粵拼；RTL 語言的詞彙會自動套用由右至左方向。
+- 表單驗證：詞彙必填、至少填寫一個意思；重複的詞條唯一鍵會顯示錯誤訊息。
+- 刪除詞條需要二次確認，並同步移除對應收藏與概念參照。
+- 詞條詳情頁顯示完整欄位、例句、詞彙資訊、收藏按鈕與跨語言概念連結。
+- 表單 ↔ `Entry` 的轉換與驗證獨立於 UI，位於 `src/lib/entryForm.ts`，已有單元測試覆蓋。
 
 ## 技術選型
 
