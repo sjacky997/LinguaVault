@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest';
+import { LANGUAGES } from '../src/data/languages';
+import { FIELD_TEMPLATES, FIELD_TEMPLATE_BY_ID } from '../src/data/fieldTemplates';
+
+describe('built-in languages', () => {
+  it('contains the 19 planned languages', () => {
+    expect(LANGUAGES).toHaveLength(19);
+    expect(LANGUAGES.map((language) => language.name)).toEqual([
+      '粵語', '客家話', '英語', '日語', '韓語', '西班牙語', '阿拉伯語', '法語', '德語',
+      '俄語', '印地語', '匈牙利語', '泰語', '史瓦希利語', '越南語', '波蘭語', '希臘語',
+      '希伯來語', '拉丁語',
+    ]);
+  });
+
+  it('has unique ids and contiguous order', () => {
+    const ids = LANGUAGES.map((language) => language.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(LANGUAGES.map((language) => language.order)).toEqual(
+      LANGUAGES.map((_, index) => index + 1),
+    );
+  });
+
+  it('marks only Arabic and Hebrew as RTL', () => {
+    const rtl = LANGUAGES.filter((language) => language.direction === 'rtl').map((l) => l.id);
+    expect(rtl).toEqual(['ar', 'he']);
+  });
+
+  it('links every language to a field template', () => {
+    for (const language of LANGUAGES) {
+      expect(FIELD_TEMPLATE_BY_ID.has(language.fieldTemplateId)).toBe(true);
+    }
+    expect(FIELD_TEMPLATES).toHaveLength(LANGUAGES.length);
+  });
+});
+
+describe('field templates', () => {
+  const keys = (languageId: string) =>
+    FIELD_TEMPLATE_BY_ID.get(languageId)?.fields.map((field) => field.key) ?? [];
+
+  it('includes the common core fields', () => {
+    for (const template of FIELD_TEMPLATES) {
+      expect(template.fields.map((field) => field.key)).toEqual(
+        expect.arrayContaining([
+          'headword', 'meanings', 'pos', 'type', 'examples', 'synonyms', 'antonyms', 'usage',
+        ]),
+      );
+    }
+  });
+
+  it('adds Japanese kana and pitch fields', () => {
+    expect(keys('ja')).toEqual(expect.arrayContaining(['kana', 'pitch']));
+  });
+
+  it('adds Cantonese Jyutping fields', () => {
+    expect(keys('yue')).toEqual(expect.arrayContaining(['yueping', 'tone']));
+  });
+
+  it('keeps language-specific fields optional', () => {
+    for (const template of FIELD_TEMPLATES) {
+      const core = new Set(['headword', 'meanings']);
+      for (const field of template.fields) {
+        if (!core.has(field.key)) {
+          expect(field.required).toBe(false);
+        }
+      }
+    }
+  });
+});
