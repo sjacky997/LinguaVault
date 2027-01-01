@@ -17,7 +17,10 @@ export interface SeedData {
 export type SeedLoader = () => Promise<SeedData>;
 
 /** Fixed timestamp keeps built-in data deterministic across installs and exports. */
-export const BUILTIN_TIMESTAMP = '2027-01-02T00:00:00.000Z';
+export const BUILTIN_TIMESTAMP = '2027-01-01T00:00:00.000Z';
+
+/** Timestamp used by M2–M6 installs; migrated to BUILTIN_TIMESTAMP on startup. */
+export const LEGACY_BUILTIN_TIMESTAMP = '2027-01-02T00:00:00.000Z';
 
 function documentBase(): string {
   if (typeof document === 'undefined') return 'http://localhost/';
@@ -192,6 +195,33 @@ export async function ensureBuiltinData(
  * Explicitly re-writes built-in languages, field templates, words and concepts.
  * Used by the future "restore built-in data" action; it does not delete user data.
  */
+/**
+ * Existing installs seeded built-in entries with a timestamp that can appear newer
+ * than user-created entries. Refresh untouched built-in timestamps in place.
+ */
+export async function migrateLegacyBuiltinTimestamps(
+  db: IDBPDatabase<LinguaVaultDB>,
+): Promise<number> {
+  const transaction = db.transaction('entries', 'readwrite');
+  const builtins = await transaction.store.index('by-source').getAll('builtin');
+  let migrated = 0;
+  for (const entry of builtins) {
+    if (
+      entry.createdAt === LEGACY_BUILTIN_TIMESTAMP &&
+      entry.updatedAt === LEGACY_BUILTIN_TIMESTAMP
+    ) {
+      await transaction.store.put({
+        ...entry,
+        createdAt: BUILTIN_TIMESTAMP,
+        updatedAt: BUILTIN_TIMESTAMP,
+      });
+      migrated += 1;
+    }
+  }
+  await transaction.done;
+  return migrated;
+}
+
 export async function restoreBuiltinData(
   db: IDBPDatabase<LinguaVaultDB>,
   loader: SeedLoader = loadSeedDataFromPublic,

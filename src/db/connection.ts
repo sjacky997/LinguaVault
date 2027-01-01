@@ -8,7 +8,11 @@ import {
   upgradeLinguaVaultDatabase,
   type LinguaVaultDB,
 } from './schema';
-import { ensureBuiltinData, type SeedLoader } from './seed';
+import {
+  ensureBuiltinData,
+  migrateLegacyBuiltinTimestamps,
+  type SeedLoader,
+} from './seed';
 
 let databasePromise: Promise<IDBPDatabase<LinguaVaultDB>> | null = null;
 let initializationPromise: Promise<IDBPDatabase<LinguaVaultDB>> | null = null;
@@ -42,6 +46,7 @@ export function initializeDatabase(
     const run = (async () => {
       const db = await getDatabase();
       await ensureBuiltinData(db, options.seedLoader);
+      await migrateLegacyBuiltinTimestamps(db);
       const settings = await db.get('settings', SETTINGS_KEY);
       if (!settings) {
         await db.put('settings', createDefaultSettings(), SETTINGS_KEY);

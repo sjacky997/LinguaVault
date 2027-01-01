@@ -23,6 +23,9 @@ import {
   getFavorite,
   getSettings,
   initializeDatabase,
+  BUILTIN_TIMESTAMP,
+  LEGACY_BUILTIN_TIMESTAMP,
+  migrateLegacyBuiltinTimestamps,
   listConcepts,
   listEntriesByLanguage,
   listFavorites,
@@ -131,6 +134,35 @@ describe('database schema and seeding', () => {
     expect(await listEntriesByLanguage('en')).toEqual(
       expect.arrayContaining([expect.objectContaining({ headword: 'persisted' })]),
     );
+  });
+
+  it('migrates legacy built-in timestamps without touching edited built-ins', async () => {
+    await init();
+    const db = await getDatabase();
+
+    const yue = await db.get('entries', 'builtin-greeting-yue');
+    expect(yue).toBeDefined();
+    if (!yue) return;
+    await db.put('entries', {
+      ...yue,
+      createdAt: LEGACY_BUILTIN_TIMESTAMP,
+      updatedAt: LEGACY_BUILTIN_TIMESTAMP,
+    });
+
+    const edited = await db.get('entries', 'builtin-greeting-en');
+    expect(edited).toBeDefined();
+    if (edited) {
+      await db.put('entries', {
+        ...edited,
+        createdAt: LEGACY_BUILTIN_TIMESTAMP,
+        updatedAt: '2027-01-02T01:00:00.000Z',
+      });
+    }
+
+    expect(await migrateLegacyBuiltinTimestamps(db)).toBe(1);
+    expect((await db.get('entries', 'builtin-greeting-yue'))?.createdAt).toBe(BUILTIN_TIMESTAMP);
+    expect((await db.get('entries', 'builtin-greeting-yue'))?.updatedAt).toBe(BUILTIN_TIMESTAMP);
+    expect((await db.get('entries', 'builtin-greeting-en'))?.createdAt).toBe(LEGACY_BUILTIN_TIMESTAMP);
   });
 
   it('shares one initialization promise for concurrent callers', async () => {
