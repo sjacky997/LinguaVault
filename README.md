@@ -5,7 +5,7 @@ Local-first multilingual dictionary, vocabulary vault, and grammar notebook.
 
 所有資料存放在瀏覽器的 IndexedDB，不需要帳號、後端或雲端服務；可離線使用，並以 JSON 匯出／匯入備份。
 
-> 目前版本為 **v0.7.0（M0–M7）**：資料模型、專案骨架、路由、主題、IndexedDB 資料層、詞條管理、跨欄位搜尋、收藏管理、語法筆記與 Dashboard 視覺化已完成；M8 起會加入匯出、匯入與清除功能。
+> 目前版本為 **v0.8.0（M0–M8）**：資料模型、專案骨架、路由、主題、IndexedDB 資料層、詞條管理、跨欄位搜尋、收藏管理、語法筆記、Dashboard 視覺化與備份匯入功能已完成；M9 起會加入 PWA、效能與可訪問性。
 
 ## 預覽
 
@@ -47,6 +47,14 @@ Dashboard（Chart.js 圖表；統計與圖表資料來自 IndexedDB）：
 
 ![語法表單](docs/screenshots/grammar-form.png)
 
+設定頁：匯出、匯入與清除紀錄：
+
+![設定與備份](docs/screenshots/settings.png)
+
+匯入預覽：選擇模式、查看各類資料的新增／跳過／覆蓋數量：
+
+![匯入預覽](docs/screenshots/import-preview.png)
+
 行動版版面（響應式側邊欄／底部導覽）：
 
 <p>
@@ -65,8 +73,8 @@ Dashboard（Chart.js 圖表；統計與圖表資料來自 IndexedDB）：
 | M5 | 收藏頁 | ✅ 完成 |
 | M6 | 語法頁 | ✅ 完成 |
 | M7 | Dashboard 可視化 | ✅ 完成 |
-| M8 | 設定頁：匯出、匯入、清除 | 下一步 |
-| M9 | PWA、效能、可訪問性、RTL | 規劃中 |
+| M8 | 設定頁：匯出、匯入、清除 | ✅ 完成 |
+| M9 | PWA、效能、可訪問性、RTL | 下一步 |
 | M10 | 測試、文件、v1.0 發佈 | 規劃中 |
 
 ## 核心目標
@@ -98,7 +106,7 @@ npm run typecheck  # 只做型別檢查
 - 詞條與語法點各以 `entryKey`／`grammarKey` 作 unique index 去重，重複寫入會拋出 `DuplicateRecordError`。
 - 存取 API 位於 `src/db/`：`listLanguages`、`createEntry`、`updateEntry`、`deleteEntry`、`createGrammar`、`addFavorite`、`getSettings`、`getDataStats` 等；刪除詞條會同步移除收藏與概念參照。
 - Dashboard 與 Settings 已接上資料層；主題選擇會同步寫入 `settings.theme`。
-- `npm test` 目前有 69 個單元測試，涵蓋 seed、CRUD、unique index、去重、正規化、表單映射、搜尋索引、收藏分組、語法分組與 Dashboard 聚合。
+- `npm test` 目前有 78 個單元測試，涵蓋 seed、CRUD、unique index、去重、正規化、表單映射、搜尋索引、收藏分組、語法分組、Dashboard 聚合與匯入匯出。
 
 ## 詞條管理（M3）
 
@@ -129,7 +137,7 @@ npm run typecheck  # 只做型別檢查
 - 可取消收藏，取消前會二次確認；備註與標籤會一併移除，之後仍可重新收藏。
 - 空狀態提供前往語言資料庫與搜尋頁的引導。
 - Dashboard 的收藏數量會反映變更。
-- 收藏 JSON 匯出屬於可選項，留待 M8 與完整 `ExportBundle` 一併處理。
+- 收藏會包含在 M8 的完整 `ExportBundle` 匯出中，不另外提供只匯出收藏的檔案。
 
 ## 語法筆記（M6）
 
@@ -149,6 +157,17 @@ npm run typecheck  # 只做型別檢查
 - 進入 Dashboard 時從 IndexedDB 重新讀取資料；在詞條、語法或收藏頁變更後返回即可看到更新。
 - 無資料時顯示引導用的空狀態；圖表配色會跟隨淺色／深色主題更新；行動版長條圖可水平滾動以查看全部語言標籤。
 - 內建詞條時間戳修正為 `2027-01-01T00:00:00.000Z`，舊安裝中未被編輯的內建詞條會自動遷移，避免新詞條在「最近新增」排序中落後於內建資料。
+
+## 備份、匯入與清除（M8）
+
+- 匯出完整 `ExportBundle`（含語言、模板、詞條、語法、收藏、概念、標籤與設定），檔名為 `linguavault-backup-YYYY-MM-DD.json`；匯出後更新 `settings.lastExportAt`。
+- 匯入前會解析並驗證 JSON、檢查 `schemaVersion`、重新計算衍生唯一鍵，並顯示各類資料的「新增／跳過／覆蓋」預覽。
+- 三種匯入模式：跳過重複（預設）、覆蓋重複、僅新增不覆蓋；詞條／語法點使用唯一鍵去重，覆蓋時保留本機 id 與 createdAt，並改寫收藏與概念中的詞條參照。
+- 匯入以單一 IndexedDB 交易寫入，失敗時回滾；同一份檔案內的重複項目採首次出現者優先。
+- 清除選項：清除使用者資料（保留內建詞庫與概念）／清除全部資料（詞條、語法、收藏、概念與標籤全部清空）；兩者都會重置上次匯出時間。語言、欄位模板與設定會保留，因此重新載入不會自動重新 seed。
+- 可隨時「恢復內建詞庫」重新寫入內建語言、模板、19 個問候詞條與概念；若與使用者詞條的唯一鍵衝突，會保留使用者詞條並重新對應概念連結。
+- 詳細規格與模式差異見 [匯出／匯入規格](docs/IMPORT_EXPORT.md)。
+- Dashboard 的「超過 N 天未匯出」提醒尚未實作，留待後續版本。
 
 ## 技術選型
 
@@ -181,7 +200,7 @@ linguavault/
 │  ├─ hooks/                # 資料層 Preact hooks
 │  ├─ models/               # 型別與驗證
 │  ├─ search/               # 搜尋正規化、n-gram 索引與 Worker
-│  ├─ importExport/         # 匯出、匯入、去重（M8）
+│  ├─ importExport/         # 匯出、匯入、清除與還原（M8）
 │  ├─ charts/               # Dashboard 圖表（M7）
 │  └─ styles/
 ├─ tests/
