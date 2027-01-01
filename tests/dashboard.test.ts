@@ -1,0 +1,113 @@
+import 'fake-indexeddb/auto';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import conceptsJson from '../public/data/builtin-concepts.json';
+import entriesJson from '../public/data/builtin-entries.json';
+import fieldTemplatesJson from '../public/data/field-templates.json';
+import languagesJson from '../public/data/languages.json';
+import {
+  addFavorite,
+  closeDatabase,
+  createEntry,
+  createGrammar,
+  deleteDatabase,
+  getDashboardData,
+  initializeDatabase,
+  updateFavorite,
+  type BuiltinEntrySeed,
+  type SeedData,
+} from '../src/db';
+import type { Concept, FieldTemplate, Language } from '../src/models/types';
+
+const seedData: SeedData = {
+  languages: languagesJson as unknown as Language[],
+  fieldTemplates: fieldTemplatesJson as unknown as FieldTemplate[],
+  entries: entriesJson as unknown as BuiltinEntrySeed[],
+  concepts: conceptsJson as unknown as Concept[],
+};
+
+const seedLoader = async () => seedData;
+
+async function init() {
+  return initializeDatabase({ seedLoader });
+}
+
+beforeEach(async () => {
+  await deleteDatabase();
+});
+
+afterEach(async () => {
+  await closeDatabase();
+});
+
+describe('getDashboardData', () => {
+  it('aggregates the seeded built-in data', async () => {
+    await init();
+    const data = await getDashboardData();
+
+    expect(data.stats).toEqual({
+      languageCount: 19,
+      enabledLanguageCount: 19,
+      entryCount: 19,
+      grammarCount: 0,
+      favoriteCount: 0,
+    });
+    expect(data.languageStats).toHaveLength(19);
+    expect(data.languageStats[0]?.language.id).toBe('yue');
+    expect(data.languageStats[0]?.entryCount).toBe(1);
+    expect(data.languageStats[0]?.grammarCount).toBe(0);
+    expect(data.posByLanguage.all).toEqual([{ pos: '感嘆詞', count: 19 }]);
+    expect(data.posByLanguage.yue).toEqual([{ pos: '感嘆詞', count: 1 }]);
+    expect(data.recentEntries).toHaveLength(5);
+    expect(data.tagCounts).toEqual([]);
+  });
+
+  it('counts grammars, favorites, positions, recent entries and tags', async () => {
+    await init();
+
+    const entry = await createEntry({
+      languageId: 'en',
+      headword: 'tagged',
+      readings: {},
+      meanings: { zh: ['有標籤的詞'] },
+      pos: '名詞',
+      tags: ['學習', '日常'],
+    });
+    await addFavorite(entry.id);
+    await updateFavorite(entry.id, { tags: ['複習', '學習'] });
+    await createGrammar({
+      languageId: 'ja',
+      title: 'ている形',
+      structure: 'V + ている',
+      explanation: '表示動作正在進行。',
+      tags: ['N5', '學習'],
+    });
+
+    const data = await getDashboardData();
+    expect(data.stats.entryCount).toBe(20);
+    expect(data.stats.grammarCount).toBe(1);
+    expect(data.stats.favoriteCount).toBe(1);
+
+    const english = data.languageStats.find((item) => item.language.id === 'en');
+    const japanese = data.languageStats.find((item) => item.language.id === 'ja');
+    expect(english?.entryCount).toBe(2);
+    expect(japanese?.grammarCount).toBe(1);
+
+    expect(data.posByLanguage.all).toEqual([
+      { pos: '感嘆詞', count: 19 },
+      { pos: '名詞', count: 1 },
+    ]);
+    expect(data.posByLanguage.en).toEqual([
+      { pos: '名詞', count: 1 },
+      { pos: '感嘆詞', count: 1 },
+    ]);
+
+    expect(data.recentEntries[0]?.id).toBe(entry.id);
+    expect(data.recentEntries[0]?.headword).toBe('tagged');
+
+    const tagCounts = new Map(data.tagCounts.map((item) => [item.tag, item.count]));
+    expect(tagCounts.get('學習')).toBe(3);
+    expect(tagCounts.get('日常')).toBe(1);
+    expect(tagCounts.get('複習')).toBe(1);
+    expect(tagCounts.get('N5')).toBe(1);
+  });
+});

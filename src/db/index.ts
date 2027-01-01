@@ -11,3 +11,4 @@ export * from './concepts';
 export * from './tags';
 export * from './settings';
 export * from './stats';
+export * from './dashboard';
