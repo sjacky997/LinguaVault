@@ -5,7 +5,7 @@ Local-first multilingual dictionary, vocabulary vault, and grammar notebook.
 
 所有資料存放在瀏覽器的 IndexedDB，不需要帳號、後端或雲端服務；可離線使用，並以 JSON 匯出／匯入備份。
 
-> 目前版本為 **v0.4.0（M0–M4）**：資料模型、專案骨架、路由、主題、IndexedDB 資料層、詞條管理與跨欄位搜尋已完成；M5 起會加入收藏頁。
+> 目前版本為 **v0.5.0（M0–M5）**：資料模型、專案骨架、路由、主題、IndexedDB 資料層、詞條管理、跨欄位搜尋與收藏管理已完成；M6 起會加入語法頁。
 
 ## 預覽
 
@@ -31,6 +31,14 @@ Dashboard（深色主題；統計來自 IndexedDB）：
 
 ![搜尋結果按語言分組](docs/screenshots/search-groups.png)
 
+收藏頁：按語言分組，顯示詞彙、讀音、釋義、備註與收藏標籤：
+
+![收藏](docs/screenshots/favorites.png)
+
+編輯收藏的備註與標籤：
+
+![編輯收藏](docs/screenshots/favorite-edit.png)
+
 行動版版面（響應式側邊欄／底部導覽）：
 
 <p>
@@ -46,8 +54,8 @@ Dashboard（深色主題；統計來自 IndexedDB）：
 | M2 | IndexedDB 層、Schema、內建 JSON 載入 | ✅ 完成 |
 | M3 | 語言標籤分頁、詞條 CRUD、欄位模板 | ✅ 完成 |
 | M4 | 搜尋頁與索引 Worker | ✅ 完成 |
-| M5 | 收藏頁 | 下一步 |
-| M6 | 語法頁 | 規劃中 |
+| M5 | 收藏頁 | ✅ 完成 |
+| M6 | 語法頁 | 下一步 |
 | M7 | Dashboard 可視化 | 規劃中 |
 | M8 | 設定頁：匯出、匯入、清除 | 規劃中 |
 | M9 | PWA、效能、可訪問性、RTL | 規劃中 |
@@ -82,7 +90,7 @@ npm run typecheck  # 只做型別檢查
 - 詞條與語法點各以 `entryKey`／`grammarKey` 作 unique index 去重，重複寫入會拋出 `DuplicateRecordError`。
 - 存取 API 位於 `src/db/`：`listLanguages`、`createEntry`、`updateEntry`、`deleteEntry`、`createGrammar`、`addFavorite`、`getSettings`、`getDataStats` 等；刪除詞條會同步移除收藏與概念參照。
 - Dashboard 與 Settings 已接上資料層；主題選擇會同步寫入 `settings.theme`。
-- `npm test` 目前有 58 個單元測試，涵蓋 seed、CRUD、unique index、去重、正規化、表單映射與搜尋索引。
+- `npm test` 目前有 63 個單元測試，涵蓋 seed、CRUD、unique index、去重、正規化、表單映射、搜尋索引與收藏分組。
 
 ## 詞條管理（M3）
 
@@ -104,6 +112,16 @@ npm run typecheck  # 只做型別檢查
 - 命中詞條會顯示符合欄位，並在下方列出相關的跨語言概念連結。
 - 會顯示索引詞條數、索引建立與查詢耗時；1,000 筆詞條的查詢效能有單元測試覆蓋（目標 < 200ms）。
 - 詳細設計見 [搜尋設計](docs/SEARCH.md)。
+
+## 收藏（M5）
+
+- 收藏頁按語言分組（依語言順序），每組依收藏時間由新到舊排列。
+- 收藏卡片顯示詞彙、讀音、主要釋義、詞性／類型、備註、收藏標籤與收藏時間。
+- 可編輯備註與收藏標籤（標籤以半形或全形逗號分隔），儲存後即時更新並持久化到 IndexedDB。
+- 可取消收藏，取消前會二次確認；備註與標籤會一併移除，之後仍可重新收藏。
+- 空狀態提供前往語言資料庫與搜尋頁的引導。
+- Dashboard 的收藏數量會反映變更。
+- 收藏 JSON 匯出屬於可選項，留待 M8 與完整 `ExportBundle` 一併處理。
 
 ## 技術選型
 
