@@ -7,6 +7,22 @@ Local-first multilingual dictionary, vocabulary vault, and grammar notebook.
 
 > 目前版本為 **v0.1.0（M0 + M1）**：資料模型、專案骨架、路由與主題已完成，資料層與功能頁面將在 M2 起陸續加入。
 
+## 預覽
+
+M1 骨架畫面（深色主題）：
+
+![Dashboard（深色主題）](docs/screenshots/dashboard-m1.png)
+
+語言資料庫的語言標籤分頁與欄位模板（淺色主題）：
+
+![語言資料庫（淺色主題）](docs/screenshots/languages-m1.png)
+
+行動版版面（響應式側邊欄／底部導覽）：
+
+<p>
+  <img src="docs/screenshots/languages-mobile-m1.png" alt="行動版語言資料庫" width="260" />
+</p>
+
 ## 功能路線圖
 
 | 里程碑 | 內容 | 狀態 |
