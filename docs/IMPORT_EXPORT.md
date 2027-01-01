@@ -1,13 +1,13 @@
 # LinguaVault 匯出／匯入規格（IMPORT_EXPORT）
 
-文件版本：v1.0（M8 已實作）
+文件版本：v1.1（M8 已實作；M9.1 語源欄位）
 最後更新：2027-01-02
 
 ## 1. 匯出
 
 - 匯出全部資料為單一 JSON（`ExportBundle`，見 [DATA_MODEL.md](DATA_MODEL.md#10-exportbundle匯出-json)）。
 - 檔名：`linguavault-backup-YYYY-MM-DD.json`（使用本機日期）。
-- 包含 `schemaVersion`、`exportedAt`、`appVersion` 與所有 store 的內容：`languages`、`fieldTemplates`、`entries`、`grammars`、`favorites`、`concepts`、`tags`、`settings`。
+- 包含 `schemaVersion`、`exportedAt`、`appVersion` 與所有 store 的內容：`languages`、`fieldTemplates`、`entries`、`grammars`、`favorites`、`concepts`、`tags`、`settings`。詞條的 `etymology`（語源）也包含在內。
 - 不包含瀏覽器指紋、localStorage 內容或任何敏感資訊。
 - 匯出完成後更新 `settings.lastExportAt`，Settings 頁的「上次匯出」會同步刷新。
 - 匯出由 Settings → 備份與還原的「匯出 JSON」按鈕觸發，使用瀏覽器下載。

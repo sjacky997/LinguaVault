@@ -1,6 +1,6 @@
 # LinguaVault 資料模型（DATA_MODEL）
 
-文件版本：v1.1（M0–M3）
+文件版本：v1.2（M0–M3；M9.1 加入語源欄位）
 最後更新：2027-01-02
 
 本文件定義 LinguaVault v1.0 的資料結構、欄位模板、唯一鍵與正規化規則。實作型別位於 `src/models/types.ts`，內建語言清單位於 `src/data/languages.ts`。
@@ -55,7 +55,7 @@
 
 ### 3.2 通用核心欄位
 
-`headword`（詞彙）、`meanings`（意思）、`pos`（詞性）、`type`（類型）、`examples`（例子）、`synonyms`（同義詞）、`antonyms`（反義詞）、`usage`（用法）。所有語言另有可選的共用欄位 `tags`（標籤）。
+`headword`（詞彙）、`meanings`（意思）、`pos`（詞性）、`type`（類型）、`examples`（例子）、`synonyms`（同義詞）、`antonyms`（反義詞）、`usage`（用法）。所有語言另有可選的共用欄位 `etymology`（語源）與 `tags`（標籤）。
 
 ### 3.3 語言特定欄位
 
@@ -91,6 +91,7 @@
 | `synonyms` | string[] | 否 | 同義詞 |
 | `antonyms` | string[] | 否 | 反義詞 |
 | `usage` | string | 否 | 用法說明 |
+| `etymology` | string | 否 | 語源說明（多行文字） |
 | `extended` | `Record<string, unknown>` | 否 | 語言特定擴充欄位 |
 | `tags` | string[] | 否 | 標籤 ID 或名稱 |
 | `source` | `'builtin' \| 'manual' \| 'import'` | 是 | 來源 |
@@ -204,7 +205,7 @@ grammarKey = languageId + '|' + normalize(title) + '|' + normalize(structure)
 {
   "schemaVersion": "1.0",
   "exportedAt": "2027-01-02T03:01:36.000Z",
-  "appVersion": "0.9.0",
+  "appVersion": "0.9.1",
   "languages": [],
   "fieldTemplates": [],
   "entries": [],
@@ -263,7 +264,7 @@ grammarKey = languageId + '|' + normalize(title) + '|' + normalize(structure)
 ## 14. M3 實作附註
 
 - 詞條表單依 `FieldTemplate.fields` 產生，欄位映射如下：
-  - `headword`、`meanings`、`pos`、`type`、`examples`、`synonyms`、`antonyms`、`usage`、`tags` 對應 `Entry` 的同名欄位。
+  - `headword`、`meanings`、`pos`、`type`、`examples`、`synonyms`、`antonyms`、`usage`、`etymology`、`tags` 對應 `Entry` 的同名欄位。
   - `tone` 對應 `Entry.tone`。
   - 其他語言特定欄位（`kana`、`yueping`、`ipa`、`romanization` 等，見 `READING_FIELD_KEYS`）對應 `Entry.readings`。
   - 未識別的模板欄位對應 `Entry.extended`。
