@@ -5,7 +5,7 @@ Local-first multilingual dictionary, vocabulary vault, and grammar notebook.
 
 所有資料存放在瀏覽器的 IndexedDB，不需要帳號、後端或雲端服務；可離線使用，並以 JSON 匯出／匯入備份。
 
-> 目前版本為 **v0.3.0（M0–M3）**：資料模型、專案骨架、路由、主題、IndexedDB 資料層與詞條管理已完成；M4 起會加入跨欄位搜尋。
+> 目前版本為 **v0.4.0（M0–M4）**：資料模型、專案骨架、路由、主題、IndexedDB 資料層、詞條管理與跨欄位搜尋已完成；M5 起會加入收藏頁。
 
 ## 預覽
 
@@ -25,6 +25,12 @@ Dashboard（深色主題；統計來自 IndexedDB）：
 
 ![新增詞條表單](docs/screenshots/entry-form.png)
 
+跨欄位搜尋與跨語言分組（Web Worker 索引）：
+
+![搜尋](docs/screenshots/search.png)
+
+![搜尋結果按語言分組](docs/screenshots/search-groups.png)
+
 行動版版面（響應式側邊欄／底部導覽）：
 
 <p>
@@ -39,8 +45,8 @@ Dashboard（深色主題；統計來自 IndexedDB）：
 | M1 | 專案腳手架、路由、佈局、主題 | ✅ 完成 |
 | M2 | IndexedDB 層、Schema、內建 JSON 載入 | ✅ 完成 |
 | M3 | 語言標籤分頁、詞條 CRUD、欄位模板 | ✅ 完成 |
-| M4 | 搜尋頁與索引 Worker | 下一步 |
-| M5 | 收藏頁 | 規劃中 |
+| M4 | 搜尋頁與索引 Worker | ✅ 完成 |
+| M5 | 收藏頁 | 下一步 |
 | M6 | 語法頁 | 規劃中 |
 | M7 | Dashboard 可視化 | 規劃中 |
 | M8 | 設定頁：匯出、匯入、清除 | 規劃中 |
@@ -76,7 +82,7 @@ npm run typecheck  # 只做型別檢查
 - 詞條與語法點各以 `entryKey`／`grammarKey` 作 unique index 去重，重複寫入會拋出 `DuplicateRecordError`。
 - 存取 API 位於 `src/db/`：`listLanguages`、`createEntry`、`updateEntry`、`deleteEntry`、`createGrammar`、`addFavorite`、`getSettings`、`getDataStats` 等；刪除詞條會同步移除收藏與概念參照。
 - Dashboard 與 Settings 已接上資料層；主題選擇會同步寫入 `settings.theme`。
-- `npm test` 目前有 43 個單元測試，涵蓋 seed、CRUD、unique index、去重、正規化與表單映射。
+- `npm test` 目前有 58 個單元測試，涵蓋 seed、CRUD、unique index、去重、正規化、表單映射與搜尋索引。
 
 ## 詞條管理（M3）
 
@@ -88,6 +94,17 @@ npm run typecheck  # 只做型別檢查
 - 詞條詳情頁顯示完整欄位、例句、詞彙資訊、收藏按鈕與跨語言概念連結。
 - 表單 ↔ `Entry` 的轉換與驗證獨立於 UI，位於 `src/lib/entryForm.ts`，已有單元測試覆蓋。
 
+## 搜尋（M4）
+
+- 搜尋索引在 **Web Worker** 建立，查詢也在 Worker 執行；Worker 不可用時會退回主執行緒的同一個索引實作。
+- 搜尋範圍：詞彙、讀音、釋義、例句、同義詞、反義詞、用法與標籤。
+- 輸入 debounce 200ms；結果按語言分組，並可用語言篩選。
+- 支援子串搜尋：中、日、韓、泰等文字以 1–3 字元 n-gram 建索引，長查詢再以 trigram 交集與原文驗證。
+- 正規化：NFC、大小寫、空白與標點；可選「忽略變音符號」，但會保留日語濁音、印度語系與泰語等具語義的組合符號。
+- 命中詞條會顯示符合欄位，並在下方列出相關的跨語言概念連結。
+- 會顯示索引詞條數、索引建立與查詢耗時；1,000 筆詞條的查詢效能有單元測試覆蓋（目標 < 200ms）。
+- 詳細設計見 [搜尋設計](docs/SEARCH.md)。
+
 ## 技術選型
 
 | 層面 | 選擇 |
@@ -97,7 +114,7 @@ npm run typecheck  # 只做型別檢查
 | 前端框架 | Preact |
 | 路由 | wouter（hash routing，靜態部署免伺服器設定） |
 | 儲存 | IndexedDB（以 `idb` 封裝） |
-| 搜尋 | 自建索引（M4 起考慮 Web Worker） |
+| 搜尋 | 自建 n-gram 索引 + Web Worker（M4） |
 | 圖表 | Chart.js（M7） |
 | 樣式 | 原生 CSS Variables + 輕量 utility，支援深色模式與 RTL |
 | PWA | vite-plugin-pwa（M9） |
@@ -118,14 +135,15 @@ linguavault/
 │  ├─ db/                   # IndexedDB schema、seed 與存取 API
 │  ├─ hooks/                # 資料層 Preact hooks
 │  ├─ models/               # 型別與驗證
-│  ├─ search/               # 搜尋索引與 Worker（M4）
+│  ├─ search/               # 搜尋正規化、n-gram 索引與 Worker
 │  ├─ importExport/         # 匯出、匯入、去重（M8）
 │  ├─ charts/               # Dashboard 圖表（M7）
 │  └─ styles/
 ├─ tests/
 ├─ docs/
 │  ├─ DATA_MODEL.md
-│  └─ IMPORT_EXPORT.md
+│  ├─ IMPORT_EXPORT.md
+│  └─ SEARCH.md
 ├─ .github/
 ├─ README.md
 ├─ LICENSE
@@ -136,6 +154,7 @@ linguavault/
 
 - [資料模型](docs/DATA_MODEL.md)
 - [匯出／匯入規格](docs/IMPORT_EXPORT.md)
+- [搜尋設計](docs/SEARCH.md)
 
 ## 設計原則
 
