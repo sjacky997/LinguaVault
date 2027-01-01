@@ -162,6 +162,8 @@ export function BackupPanel({ onChanged }: BackupPanelProps) {
           type="file"
           accept=".json,application/json"
           class="sr-only"
+          aria-label="選擇要匯入的 JSON 檔案"
+          tabIndex={-1}
           onChange={(event) => void handleFileChange(event.currentTarget)}
         />
       </div>

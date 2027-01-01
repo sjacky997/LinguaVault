@@ -16,7 +16,7 @@ export function ThemeToggle() {
       type="button"
       class="theme-toggle"
       onClick={() => setMode(nextMode)}
-      aria-label={`切換主題（目前：${OPTION_LABEL[mode]}）`}
+      aria-label={`${OPTION_LABEL[mode]}，點擊切換主題`}
       title={`主題：${OPTION_LABEL[mode]}（點擊切換）`}
     >
       <span class="theme-toggle-icon" aria-hidden="true">

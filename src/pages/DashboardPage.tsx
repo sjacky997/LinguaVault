@@ -46,6 +46,10 @@ export function DashboardPage() {
     languageStats.map(({ language }) => [language.id, language]),
   );
   const posDistribution = posByLanguage[posLanguage] ?? posByLanguage.all ?? [];
+  const posLanguageLabel =
+    posLanguage === 'all'
+      ? '全部語言'
+      : (languageById.get(posLanguage)?.name ?? posLanguage);
   const topTags = tagCounts.slice(0, 18);
   const maxTagCount = Math.max(1, ...topTags.map((item) => item.count));
 
@@ -83,11 +87,35 @@ export function DashboardPage() {
           <span class="badge">{stats.entryCount} 個詞條</span>
         </header>
         {stats.entryCount > 0 ? (
-          <LanguageBarChart
-            languageStats={languageStats}
-            metric="entry"
-            theme={resolvedTheme}
-          />
+          <div class="chart-with-data">
+            <LanguageBarChart
+              languageStats={languageStats}
+              metric="entry"
+              theme={resolvedTheme}
+            />
+            <details class="chart-data">
+              <summary>查看各語言詞彙量數據</summary>
+              <div class="chart-data-table-wrap">
+                <table>
+                  <caption class="sr-only">各語言詞彙量</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">語言</th>
+                      <th scope="col">詞條數</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {languageStats.map(({ language, entryCount }) => (
+                      <tr key={language.id}>
+                        <th scope="row">{language.name}</th>
+                        <td>{entryCount}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
         ) : (
           <EmptyState icon="＋" title="還沒有詞條">
             <p>新增詞條後，這裡會顯示各語言的詞彙量圖表。</p>
@@ -104,11 +132,35 @@ export function DashboardPage() {
           <span class="badge">{stats.grammarCount} 個語法點</span>
         </header>
         {stats.grammarCount > 0 ? (
-          <LanguageBarChart
-            languageStats={languageStats}
-            metric="grammar"
-            theme={resolvedTheme}
-          />
+          <div class="chart-with-data">
+            <LanguageBarChart
+              languageStats={languageStats}
+              metric="grammar"
+              theme={resolvedTheme}
+            />
+            <details class="chart-data">
+              <summary>查看各語言語法量數據</summary>
+              <div class="chart-data-table-wrap">
+                <table>
+                  <caption class="sr-only">各語言語法量</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">語言</th>
+                      <th scope="col">語法點數</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {languageStats.map(({ language, grammarCount }) => (
+                      <tr key={language.id}>
+                        <th scope="row">{language.name}</th>
+                        <td>{grammarCount}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
         ) : (
           <EmptyState icon="文" title="還沒有語法點">
             <p>新增語法點後，這裡會顯示各語言的語法量圖表。</p>
@@ -138,7 +190,31 @@ export function DashboardPage() {
             </select>
           </header>
           {posDistribution.length > 0 ? (
-            <PosPieChart distribution={posDistribution} theme={resolvedTheme} />
+            <div class="chart-with-data">
+              <PosPieChart distribution={posDistribution} theme={resolvedTheme} />
+              <details class="chart-data">
+                <summary>查看詞性分佈數據</summary>
+                <div class="chart-data-table-wrap">
+                  <table>
+                    <caption class="sr-only">詞性分佈（{posLanguageLabel}）</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">詞性</th>
+                        <th scope="col">數量</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {posDistribution.map((item) => (
+                        <tr key={item.pos}>
+                          <th scope="row">{item.pos}</th>
+                          <td>{item.count}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            </div>
           ) : (
             <EmptyState icon="◔" title="還沒有詞性資料">
               <p>這個語言還沒有可以統計的詞性資料。</p>

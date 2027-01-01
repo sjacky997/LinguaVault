@@ -86,7 +86,7 @@ export function AppShell({ children }: { children: ComponentChildren }) {
         跳至主要內容
       </a>
       <aside class="sidebar">
-        <a class="brand" href="#/" aria-label="LinguaVault 首頁">
+        <a class="brand" href="#/">
           <span class="brand-mark" aria-hidden="true">LV</span>
           <span class="brand-text">
             <span class="brand-name">LinguaVault</span>
@@ -119,7 +119,7 @@ export function AppShell({ children }: { children: ComponentChildren }) {
 
       <div class="main-column">
         <header class="topbar">
-          <a class="topbar-brand" href="#/" aria-label="LinguaVault 首頁">
+          <a class="topbar-brand" href="#/">
             <span class="brand-mark brand-mark-sm" aria-hidden="true">LV</span>
             <span>LinguaVault</span>
           </a>
