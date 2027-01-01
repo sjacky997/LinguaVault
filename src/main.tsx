@@ -9,6 +9,7 @@ import './styles/layout.css';
 import './styles/pages.css';
 import './styles/entries.css';
 import './styles/search.css';
+import './styles/favorites.css';
 
 async function bootstrap() {
   await initializeDatabase();
