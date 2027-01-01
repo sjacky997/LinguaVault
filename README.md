@@ -5,7 +5,7 @@ Local-first multilingual dictionary, vocabulary vault, and grammar notebook.
 
 所有資料存放在瀏覽器的 IndexedDB，不需要帳號、後端或雲端服務；可離線使用，並以 JSON 匯出／匯入備份。
 
-> 目前版本為 **v0.5.0（M0–M5）**：資料模型、專案骨架、路由、主題、IndexedDB 資料層、詞條管理、跨欄位搜尋與收藏管理已完成；M6 起會加入語法頁。
+> 目前版本為 **v0.6.0（M0–M6）**：資料模型、專案骨架、路由、主題、IndexedDB 資料層、詞條管理、跨欄位搜尋、收藏管理與語法筆記已完成；M7 起會加入 Dashboard 圖表。
 
 ## 預覽
 
@@ -39,6 +39,14 @@ Dashboard（深色主題；統計來自 IndexedDB）：
 
 ![編輯收藏](docs/screenshots/favorite-edit.png)
 
+語法頁：按語言分組的語法點、結構公式、解釋與例句：
+
+![語法](docs/screenshots/grammar.png)
+
+新增／編輯語法點的表單：
+
+![語法表單](docs/screenshots/grammar-form.png)
+
 行動版版面（響應式側邊欄／底部導覽）：
 
 <p>
@@ -55,8 +63,8 @@ Dashboard（深色主題；統計來自 IndexedDB）：
 | M3 | 語言標籤分頁、詞條 CRUD、欄位模板 | ✅ 完成 |
 | M4 | 搜尋頁與索引 Worker | ✅ 完成 |
 | M5 | 收藏頁 | ✅ 完成 |
-| M6 | 語法頁 | 下一步 |
-| M7 | Dashboard 可視化 | 規劃中 |
+| M6 | 語法頁 | ✅ 完成 |
+| M7 | Dashboard 可視化 | 下一步 |
 | M8 | 設定頁：匯出、匯入、清除 | 規劃中 |
 | M9 | PWA、效能、可訪問性、RTL | 規劃中 |
 | M10 | 測試、文件、v1.0 發佈 | 規劃中 |
@@ -90,7 +98,7 @@ npm run typecheck  # 只做型別檢查
 - 詞條與語法點各以 `entryKey`／`grammarKey` 作 unique index 去重，重複寫入會拋出 `DuplicateRecordError`。
 - 存取 API 位於 `src/db/`：`listLanguages`、`createEntry`、`updateEntry`、`deleteEntry`、`createGrammar`、`addFavorite`、`getSettings`、`getDataStats` 等；刪除詞條會同步移除收藏與概念參照。
 - Dashboard 與 Settings 已接上資料層；主題選擇會同步寫入 `settings.theme`。
-- `npm test` 目前有 63 個單元測試，涵蓋 seed、CRUD、unique index、去重、正規化、表單映射、搜尋索引與收藏分組。
+- `npm test` 目前有 66 個單元測試，涵蓋 seed、CRUD、unique index、去重、正規化、表單映射、搜尋索引、收藏分組與語法分組。
 
 ## 詞條管理（M3）
 
@@ -122,6 +130,16 @@ npm run typecheck  # 只做型別檢查
 - 空狀態提供前往語言資料庫與搜尋頁的引導。
 - Dashboard 的收藏數量會反映變更。
 - 收藏 JSON 匯出屬於可選項，留待 M8 與完整 `ExportBundle` 一併處理。
+
+## 語法筆記（M6）
+
+- 語法頁可按語言篩選，列表按語言分組並依語言順序排列。
+- 每個語法點顯示標題、結構公式、解釋、例句、標籤與更新時間。
+- 新增／編輯表單包含語言、標題、結構公式、解釋、動態例句與標籤；標題、結構與解釋為必填。
+- 新增與編輯都會以 `grammarKey`（語言 + 正規化標題 + 正規化結構）去重；重複時顯示清楚錯誤訊息。
+- 刪除語法點需要二次確認。
+- Dashboard 的語法數量會反映新增與刪除。
+- 分組邏輯位於 `src/lib/grammarGroups.ts`，並有單元測試覆蓋。
 
 ## 技術選型
 
