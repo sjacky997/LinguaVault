@@ -10,6 +10,7 @@ import './styles/pages.css';
 import './styles/entries.css';
 import './styles/search.css';
 import './styles/favorites.css';
+import './styles/grammar.css';
 
 async function bootstrap() {
   await initializeDatabase();
