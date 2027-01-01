@@ -97,6 +97,14 @@
         "required": false,
         "placeholder": "例如 1–6",
         "order": 10
+      },
+      {
+        "key": "tags",
+        "label": "標籤",
+        "type": "tags",
+        "required": false,
+        "placeholder": "以逗號分隔，例如：問候, 日常",
+        "order": 99
       }
     ]
   },
@@ -190,6 +198,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "tags",
+        "label": "標籤",
+        "type": "tags",
+        "required": false,
+        "placeholder": "以逗號分隔，例如：問候, 日常",
+        "order": 99
       }
     ]
   },
@@ -283,6 +299,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "tags",
+        "label": "標籤",
+        "type": "tags",
+        "required": false,
+        "placeholder": "以逗號分隔，例如：問候, 日常",
+        "order": 99
       }
     ]
   },
@@ -384,6 +408,14 @@
         "required": false,
         "placeholder": "例如 0 / 1 / 2",
         "order": 10
+      },
+      {
+        "key": "tags",
+        "label": "標籤",
+        "type": "tags",
+        "required": false,
+        "placeholder": "以逗號分隔，例如：問候, 日常",
+        "order": 99
       }
     ]
   },
@@ -477,6 +509,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "tags",
+        "label": "標籤",
+        "type": "tags",
+        "required": false,
+        "placeholder": "以逗號分隔，例如：問候, 日常",
+        "order": 99
       }
     ]
   },
@@ -570,6 +610,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "tags",
+        "label": "標籤",
+        "type": "tags",
+        "required": false,
+        "placeholder": "以逗號分隔，例如：問候, 日常",
+        "order": 99
       }
     ]
   },
@@ -663,6 +711,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "tags",
+        "label": "標籤",
+        "type": "tags",
+        "required": false,
+        "placeholder": "以逗號分隔，例如：問候, 日常",
+        "order": 99
       }
     ]
   },
@@ -756,6 +812,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "tags",
+        "label": "標籤",
+        "type": "tags",
+        "required": false,
+        "placeholder": "以逗號分隔，例如：問候, 日常",
+        "order": 99
       }
     ]
   },
@@ -849,6 +913,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "tags",
+        "label": "標籤",
+        "type": "tags",
+        "required": false,
+        "placeholder": "以逗號分隔，例如：問候, 日常",
+        "order": 99
       }
     ]
   },
@@ -942,6 +1014,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "tags",
+        "label": "標籤",
+        "type": "tags",
+        "required": false,
+        "placeholder": "以逗號分隔，例如：問候, 日常",
+        "order": 99
       }
     ]
   },
@@ -1035,6 +1115,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "tags",
+        "label": "標籤",
+        "type": "tags",
+        "required": false,
+        "placeholder": "以逗號分隔，例如：問候, 日常",
+        "order": 99
       }
     ]
   },
@@ -1128,6 +1216,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "tags",
+        "label": "標籤",
+        "type": "tags",
+        "required": false,
+        "placeholder": "以逗號分隔，例如：問候, 日常",
+        "order": 99
       }
     ]
   },
@@ -1221,6 +1317,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "tags",
+        "label": "標籤",
+        "type": "tags",
+        "required": false,
+        "placeholder": "以逗號分隔，例如：問候, 日常",
+        "order": 99
       }
     ]
   },
@@ -1314,6 +1418,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "tags",
+        "label": "標籤",
+        "type": "tags",
+        "required": false,
+        "placeholder": "以逗號分隔，例如：問候, 日常",
+        "order": 99
       }
     ]
   },
@@ -1407,6 +1519,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "tags",
+        "label": "標籤",
+        "type": "tags",
+        "required": false,
+        "placeholder": "以逗號分隔，例如：問候, 日常",
+        "order": 99
       }
     ]
   },
@@ -1500,6 +1620,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "tags",
+        "label": "標籤",
+        "type": "tags",
+        "required": false,
+        "placeholder": "以逗號分隔，例如：問候, 日常",
+        "order": 99
       }
     ]
   },
@@ -1593,6 +1721,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "tags",
+        "label": "標籤",
+        "type": "tags",
+        "required": false,
+        "placeholder": "以逗號分隔，例如：問候, 日常",
+        "order": 99
       }
     ]
   },
@@ -1686,6 +1822,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "tags",
+        "label": "標籤",
+        "type": "tags",
+        "required": false,
+        "placeholder": "以逗號分隔，例如：問候, 日常",
+        "order": 99
       }
     ]
   },
@@ -1779,6 +1923,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "tags",
+        "label": "標籤",
+        "type": "tags",
+        "required": false,
+        "placeholder": "以逗號分隔，例如：問候, 日常",
+        "order": 99
       }
     ]
   }

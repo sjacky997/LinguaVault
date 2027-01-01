@@ -13,6 +13,10 @@ const CORE_FIELDS: FieldDefinition[] = [
 ];
 
 /** Language-specific fields appended after the common core fields. */
+const COMMON_OPTIONAL_FIELDS: FieldDefinition[] = [
+  { key: 'tags', label: '標籤', type: 'tags', required: false, placeholder: '以逗號分隔，例如：問候, 日常', order: 99 },
+];
+
 const EXTRA_FIELDS: Record<string, FieldDefinition[]> = {
   ja: [
     { key: 'kana', label: '平假名', type: 'text', required: false, placeholder: 'かな', order: 9 },
@@ -54,7 +58,7 @@ const EXTRA_FIELDS: Record<string, FieldDefinition[]> = {
 export const FIELD_TEMPLATES: FieldTemplate[] = LANGUAGES.map((language) => ({
   id: language.fieldTemplateId,
   languageId: language.id,
-  fields: [...CORE_FIELDS, ...(EXTRA_FIELDS[language.id] ?? [])],
+  fields: [...CORE_FIELDS, ...(EXTRA_FIELDS[language.id] ?? []), ...COMMON_OPTIONAL_FIELDS],
 }));
 
 export const FIELD_TEMPLATE_BY_ID: ReadonlyMap<string, FieldTemplate> = new Map(

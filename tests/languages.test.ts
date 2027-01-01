@@ -55,6 +55,12 @@ describe('field templates', () => {
     expect(keys('yue')).toEqual(expect.arrayContaining(['yueping', 'tone']));
   });
 
+  it('adds a common optional tags field', () => {
+    for (const template of FIELD_TEMPLATES) {
+      expect(template.fields.map((field) => field.key)).toContain('tags');
+    }
+  });
+
   it('adds an optional romanization fallback for languages without one', () => {
     for (const id of ['es', 'fr', 'de', 'ru', 'hi', 'hu', 'th', 'sw', 'vi', 'pl', 'el', 'la']) {
       expect(keys(id)).toEqual(expect.arrayContaining(['romanization']));
