@@ -68,7 +68,7 @@
 | 希伯來語 `he` | RTL、變音符號 `niqqud`（可選） |
 | 英語 `en` | 音標 `ipa`（可選） |
 | 韓語 `ko` | 羅馬拼音 `romaja`（可選） |
-| 其他語言 | 通用核心欄位 + 可選讀音 |
+| 其他語言（`es`、`fr`、`de`、`ru`、`hi`、`hu`、`th`、`sw`、`vi`、`pl`、`el`、`la`） | 通用核心欄位 + 羅馬拼音 `romanization`（可選） |
 
 > 原則：所有語言都共用核心欄位；語言差異優先放入 `readings`（讀音）與 `extended`（擴充 JSON），避免頻繁變更 schema。
 
@@ -78,11 +78,13 @@
 | --- | --- | --- | --- |
 | `id` | string | 是 | 唯一 ID（UUID 或自然鍵雜湊） |
 | `languageId` | string | 是 | 所屬語言 |
-| `headword` | string | 是 | 詞彙（NFC 正規化） |
-| `readings` | `Record<string, string>` | 是 | 讀音，如 `{ kana: "…", yueping: "…", romaji: "…" }` |
+| `headword` | string | 是 | 詞彙（原文；查詢時另行正規化） |
+| `headwordNormalized` | string | 是 | 衍生欄位：`normalize(headword)`，供排序與查詢 |
+| `entryKey` | string | 是 | 衍生欄位：唯一鍵，見 §4.2；資料庫以此建立 unique index |
+| `readings` | `Record<string, string>` | 是 | 讀音，如 `{ kana: "…", yueping: "…", romaja: "…" }` |
 | `meanings` | `Record<string, string[]>` | 是 | 多語言釋義，如 `{ zh: ["…"], en: ["…"] }` |
-| `pos` | string | 否 | 詞性，如 `noun`、`verb`、`adj`（可為自訂字串） |
-| `type` | string | 否 | 類型，如 `word`、`phrase`、`idiom`、`character` |
+| `pos` | string | 否 | 詞性，如「名詞」「動詞」「感嘆詞」（可為自訂字串） |
+| `type` | string | 否 | 類型，如「詞」「短語」「成語」「句子」「字」 |
 | `tone` | string | 否 | 語調／聲調 |
 | `examples` | `Example[]` | 否 | 例句，可含翻譯 |
 | `synonyms` | string[] | 否 | 同義詞 |
@@ -111,11 +113,21 @@ entryKey = languageId + '|' + normalize(headword) + '|' + normalizeReadings(read
 - `normalize(text)`：Unicode **NFC**、去除首尾空白、連續空白壓成單一空格、轉小寫（`toLowerCase()`）。
 - `normalizeReadings(readings)`：依 key 排序、對每個值套用 `normalize`、忽略空值，序列化為穩定字串。
 - 匯入時以 `entryKey` 判斷重複；同一份匯入檔內重複的詞條也會被去重。
+- `entryKey` 會在建立與更新詞條時自動重算並儲存；`entries` store 的 `by-unique-key` unique index 從資料庫層擋下重複寫入。
 - 若日後需要更精細的去重（例如忽略變音符號），以「額外候選鍵」處理，不改變主鍵定義，避免舊資料失配。
 
 ### 4.3 索引
 
-IndexedDB 建議索引：`languageId`、`headword`（正規化後另存 `headwordNormalized` 以支援排序／查詢）、`updatedAt`、`source`、`*tags`（multiEntry）。
+M2 建立的 `entries` store 索引：
+
+| 索引 | 欄位 | 說明 |
+| --- | --- | --- |
+| `by-language` | `languageId` | 按語言列出詞條 |
+| `by-headword` | `headwordNormalized` | 正規化詞彙查詢／排序 |
+| `by-unique-key` | `entryKey` | **unique**，去重 |
+| `by-updated` | `updatedAt` | 最近新增／更新 |
+| `by-source` | `source` | 篩選內建／手動／匯入 |
+| `by-tags` | `*tags` | multiEntry，按標籤查詢 |
 
 ## 5. Concept（跨語言概念連結）
 
@@ -134,6 +146,7 @@ IndexedDB 建議索引：`languageId`、`headword`（正規化後另存 `headwor
 | --- | --- | --- | --- |
 | `id` | string | 是 | 唯一 ID |
 | `languageId` | string | 是 | 語言 |
+| `grammarKey` | string | 是 | 衍生欄位：唯一鍵，見下方公式 |
 | `title` | string | 是 | 語法標題 |
 | `structure` | string | 是 | 結構公式，如 `V + ている` |
 | `explanation` | string | 是 | 解釋 |
@@ -147,6 +160,8 @@ IndexedDB 建議索引：`languageId`、`headword`（正規化後另存 `headwor
 ```text
 grammarKey = languageId + '|' + normalize(title) + '|' + normalize(structure)
 ```
+
+`grammars` store 的 `by-unique-key` unique index 會擋下重複的語法點；建立與更新時會自動重算。
 
 ## 7. Favorite（收藏）
 
@@ -166,6 +181,7 @@ grammarKey = languageId + '|' + normalize(title) + '|' + normalize(structure)
 | --- | --- | --- |
 | `id` | string | 標籤 ID |
 | `name` | string | 名稱（唯一，正規化後比較） |
+| `nameNormalized` | string | 衍生欄位：`normalize(name)`，用於 unique index |
 | `color` | string | 顏色 |
 | `scope` | `'entry' \| 'grammar' \| 'favorite'` | 適用範圍 |
 
@@ -179,7 +195,7 @@ grammarKey = languageId + '|' + normalize(title) + '|' + normalize(structure)
 | `pageSize` | number | `25` | 列表每頁數量 |
 | `lastExportAt` | string \| null | `null` | 上次匯出時間 |
 
-設定以單一 key（`id: 'app'`）儲存在 `settings` store。M1 的主題偏好暫時存於 `localStorage`（key：`linguavault.theme`），M2 起與 IndexedDB 設定同步。
+設定以單一 key `app` 儲存在 `settings` store。主題偏好存於 `localStorage`（key：`linguavault.theme`）；M2 起每次切換都會同步寫入 `settings.theme`，啟動時若 localStorage 沒有記錄則採用資料庫的值。
 
 ## 10. ExportBundle（匯出 JSON）
 
@@ -187,7 +203,7 @@ grammarKey = languageId + '|' + normalize(title) + '|' + normalize(structure)
 {
   "schemaVersion": "1.0",
   "exportedAt": "2027-01-02T03:01:36.000Z",
-  "appVersion": "0.1.0",
+  "appVersion": "0.2.0",
   "languages": [],
   "fieldTemplates": [],
   "entries": [],
@@ -232,3 +248,13 @@ grammarKey = languageId + '|' + normalize(title) + '|' + normalize(structure)
 - `schemaVersion` 隨資料結構變更遞增（`1.0` → `1.1`）。
 - 匯入時遵循「先驗證、後寫入」：未知的 `schemaVersion` 需提示使用者，確認後才嘗試遷移。
 - 變更本文件時，同步更新 `src/models/types.ts` 與 `src/data/languages.ts`，並在 commit 訊息註明資料模型變更。
+
+## 13. M2 實作附註
+
+- IndexedDB 名稱：`linguavault`，版本 `1`，共 8 個 stores：`languages`、`fieldTemplates`、`entries`、`concepts`、`grammars`、`favorites`、`tags`、`settings`。
+- `public/data/` 為內建資料來源：`languages.json`、`field-templates.json`、`builtin-entries.json`、`builtin-concepts.json`。
+- 首次啟動（`languages` store 為空）會載入上述 JSON；之後啟動只確保 `settings` 存在，不會覆蓋使用者資料。
+- 內建詞庫目前包含 19 個語言的「問候」詞條與 1 個跨語言概念「問候」，來源標記為 `builtin`，時間戳固定為 `2027-01-02T00:00:00.000Z`。
+- 刪除詞條時會在同一交易內移除對應收藏，並清理概念中的 `entryIds` 與 `languageMap` 參照。
+- 資料存取 API 位於 `src/db/`：`entries.ts`、`grammars.ts`、`favorites.ts`、`concepts.ts`、`tags.ts`、`settings.ts`、`languages.ts`、`stats.ts`。
+- `restoreBuiltinData()` 會重新寫入內建資料但不刪除使用者資料，供 M8 的「恢復內建詞庫」使用。
