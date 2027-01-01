@@ -1,6 +1,5 @@
-import type { ChartConfiguration } from 'chart.js';
+import type { Chart as ChartInstance, ChartConfiguration } from 'chart.js';
 import { useEffect, useRef } from 'preact/hooks';
-import { Chart } from './chartSetup';
 
 interface ChartCanvasProps {
   configuration: ChartConfiguration;
@@ -13,8 +12,24 @@ export function ChartCanvas({ configuration, ariaLabel }: ChartCanvasProps) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const chart = new Chart(canvas, configuration);
-    return () => chart.destroy();
+
+    let cancelled = false;
+    let chart: ChartInstance | null = null;
+
+    void import('./chartSetup')
+      .then(({ Chart }) => {
+        if (cancelled) return;
+        chart = new Chart(canvas, configuration);
+      })
+      .catch((error: unknown) => {
+        console.error('[LinguaVault] 無法載入圖表模組', error);
+      });
+
+    return () => {
+      cancelled = true;
+      chart?.destroy();
+      chart = null;
+    };
   }, [configuration]);
 
   return (
