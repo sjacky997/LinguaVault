@@ -5,7 +5,7 @@ Local-first multilingual dictionary, vocabulary vault, and grammar notebook.
 
 所有資料存放在瀏覽器的 IndexedDB，不需要帳號、後端或雲端服務；可離線使用，並以 JSON 匯出／匯入備份。
 
-> 目前版本為 **v0.8.0（M0–M8）**：資料模型、專案骨架、路由、主題、IndexedDB 資料層、詞條管理、跨欄位搜尋、收藏管理、語法筆記、Dashboard 視覺化與備份匯入功能已完成；M9 起會加入 PWA、效能與可訪問性。
+> 目前版本為 **v0.9.0（M0–M9）**：資料模型、專案骨架、路由、主題、IndexedDB 資料層、詞條管理、跨欄位搜尋、收藏管理、語法筆記、Dashboard 視覺化、備份匯入、PWA 離線快取與效能／可訪問性調整已完成；M10 進行最終測試、文件與 v1.0 發佈準備。
 
 ## 預覽
 
@@ -74,8 +74,8 @@ Dashboard（Chart.js 圖表；統計與圖表資料來自 IndexedDB）：
 | M6 | 語法頁 | ✅ 完成 |
 | M7 | Dashboard 可視化 | ✅ 完成 |
 | M8 | 設定頁：匯出、匯入、清除 | ✅ 完成 |
-| M9 | PWA、效能、可訪問性、RTL | 下一步 |
-| M10 | 測試、文件、v1.0 發佈 | 規劃中 |
+| M9 | PWA、效能、可訪問性、RTL | ✅ 完成 |
+| M10 | 測試、文件、v1.0 發佈 | 下一步 |
 
 ## 核心目標
 
@@ -169,6 +169,16 @@ npm run typecheck  # 只做型別檢查
 - 詳細規格與模式差異見 [匯出／匯入規格](docs/IMPORT_EXPORT.md)。
 - Dashboard 的「超過 N 天未匯出」提醒尚未實作，留待後續版本。
 
+## PWA、效能、可訪問性與 RTL（M9）
+
+- 以 `vite-plugin-pwa` 產生 manifest 與 Service Worker；manifest 包含 192／512 圖示、maskable 圖示、apple-touch-icon 與搜尋／語言資料庫快捷方式。
+- 使用 Workbox precache 快取應用外殼、路由 chunk、圖示與 `public/data/*.json`；離線重新整理與切換路由仍可使用。Service Worker 採 `autoUpdate`。
+- 非 Dashboard 路由改為動態載入；Chart.js 只在圖表畫布掛載時才下載。主入口 JS 由 M8 的約 336 kB 降至約 75 kB（gzip 109 kB → 26 kB）。
+- 可訪問性：skip link、焦點樣式、語言分頁方向鍵、原生對話框焦點管理、圖表資料表替代內容、匯入檔案 input 標籤與狀態訊息 ARIA。
+- 對比度：調整淺色／深色主題的 `--text-faint`，並將淺色 danger 色加深；axe-core 在淺色與深色主題的 7 個主要頁面皆為 0 violations。
+- RTL：語言內容（詞彙、讀音值、例句、語法、概念連結）套用 `dir`；應用程式 UI 維持 LTR，讀音輸入也套用語言方向。
+- 詳細規格與驗證方式見 [品質規格](docs/QUALITY.md)。
+
 ## 技術選型
 
 | 層面 | 選擇 |
@@ -182,7 +192,7 @@ npm run typecheck  # 只做型別檢查
 | 圖表 | Chart.js（M7） |
 | 樣式 | 原生 CSS Variables + 輕量 utility，支援深色模式與 RTL |
 | PWA | vite-plugin-pwa（M9） |
-| 測試 | Vitest + Playwright（M10 前補齊 E2E） |
+| 測試 | Vitest（單元）＋ Playwright／axe-core（M9 建置後驗證，M10 可整理為正式 E2E） |
 | 部署 | GitHub Pages + GitHub Actions |
 
 ## 專案結構
@@ -191,6 +201,7 @@ npm run typecheck  # 只做型別檢查
 linguavault/
 ├─ public/
 │  ├─ data/                 # 內建語言、模板、詞條、概念 JSON
+│  ├─ icons/                # PWA 與 apple-touch 圖示
 │  └─ favicon.svg
 ├─ src/
 │  ├─ app/                  # 路由與佈局
@@ -207,6 +218,7 @@ linguavault/
 ├─ docs/
 │  ├─ DATA_MODEL.md
 │  ├─ IMPORT_EXPORT.md
+│  ├─ QUALITY.md
 │  └─ SEARCH.md
 ├─ .github/
 ├─ README.md
@@ -218,6 +230,7 @@ linguavault/
 
 - [資料模型](docs/DATA_MODEL.md)
 - [匯出／匯入規格](docs/IMPORT_EXPORT.md)
+- [品質規格：PWA、效能、可訪問性與 RTL](docs/QUALITY.md)
 - [搜尋設計](docs/SEARCH.md)
 
 ## 設計原則
