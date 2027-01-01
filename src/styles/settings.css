@@ -1,0 +1,77 @@
+.panel-subtitle {
+  margin-top: 2px;
+  color: var(--text-faint);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.settings-message {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.import-preview {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+
+.import-preview-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.import-preview-title {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.import-mode-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.import-mode-options .theme-option {
+  background: var(--surface);
+}
+
+.import-mode-options .theme-option-hint {
+  line-height: 1.6;
+}
+
+.import-counts {
+  margin-top: 14px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.import-counts > div {
+  padding: 9px 0;
+}
+
+.import-counts dd {
+  max-width: 72%;
+  font-size: 12.5px;
+  font-weight: 550;
+  line-height: 1.55;
+}

@@ -1,7 +1,7 @@
 {
   "name": "linguavault",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Local-first multilingual dictionary, vocabulary vault, and grammar notebook.",
   "type": "module",
   "engines": {

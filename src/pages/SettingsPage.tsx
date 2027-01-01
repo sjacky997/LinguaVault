@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
+import { BackupPanel } from '../components/BackupPanel';
+import { ClearDataPanel } from '../components/ClearDataPanel';
 import { PageHeader } from '../components/PageHeader';
 import type { Settings, ThemeMode } from '../models/types';
 import { useThemeMode } from '../lib/themeStore';
@@ -16,6 +18,17 @@ export function SettingsPage() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [storage, setStorage] = useState<StorageUsage | null | undefined>(undefined);
   const [loadError, setLoadError] = useState<string | null>(null);
+
+  async function refreshInfo() {
+    try {
+      const [storedSettings, usage] = await Promise.all([getSettings(), getStorageUsage()]);
+      setSettings(storedSettings);
+      setStorage(usage);
+      setLoadError(null);
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : '無法讀取本機資料庫。');
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -113,40 +126,8 @@ export function SettingsPage() {
         </dl>
       </section>
 
-      <section class="panel">
-        <header class="panel-header">
-          <h2 class="panel-title">備份與還原</h2>
-          <span class="badge">M8</span>
-        </header>
-        <p class="panel-note">
-          匯出完整 JSON 備份（檔名含日期）、匯入時預覽新增／跳過／覆蓋數量並以單一交易寫入。
-          匯入不會部分寫入，失敗時會回滾。
-        </p>
-        <div class="settings-actions">
-          <button type="button" class="button button-primary" disabled>
-            匯出 JSON
-          </button>
-          <button type="button" class="button" disabled>
-            匯入 JSON
-          </button>
-        </div>
-        <p class="panel-note">此功能將在 M8 啟用；目前先保留介面位置。</p>
-      </section>
-
-      <section class="panel panel-danger">
-        <header class="panel-header">
-          <h2 class="panel-title">清除紀錄</h2>
-          <span class="badge badge-danger">M8</span>
-        </header>
-        <p class="panel-note">
-          清除前會二次確認並提示先匯出備份。你可以只清除使用者資料（保留內建詞庫），或清除全部資料。
-        </p>
-        <div class="settings-actions">
-          <button type="button" class="button button-danger" disabled>
-            清除資料
-          </button>
-        </div>
-      </section>
+      <BackupPanel onChanged={() => void refreshInfo()} />
+      <ClearDataPanel onChanged={() => void refreshInfo()} />
     </div>
   );
 }

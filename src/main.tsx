@@ -12,6 +12,7 @@ import './styles/search.css';
 import './styles/favorites.css';
 import './styles/grammar.css';
 import './styles/dashboard.css';
+import './styles/settings.css';
 
 async function bootstrap() {
   await initializeDatabase();
