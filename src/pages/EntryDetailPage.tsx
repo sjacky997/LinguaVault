@@ -145,7 +145,8 @@ export function EntryDetailPage() {
     }
   }
 
-  if (loading) {
+  const dataMatchesRoute = !data || (data.entry.id === entryId && data.language.id === languageId);
+  if (loading || !dataMatchesRoute) {
     return (
       <div class="page">
         <p class="panel-note">正在讀取詞條…</p>
