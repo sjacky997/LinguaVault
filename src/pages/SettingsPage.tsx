@@ -1,6 +1,9 @@
+import { useEffect, useState } from 'preact/hooks';
 import { PageHeader } from '../components/PageHeader';
-import type { ThemeMode } from '../models/types';
+import type { Settings, ThemeMode } from '../models/types';
 import { useThemeMode } from '../lib/themeStore';
+import { formatBytes, formatDateTime } from '../lib/format';
+import { getSettings, getStorageUsage, initializeDatabase, type StorageUsage } from '../db';
 
 const THEME_OPTIONS: { value: ThemeMode; label: string; hint: string }[] = [
   { value: 'light', label: '淺色', hint: '明亮的介面' },
@@ -10,6 +13,38 @@ const THEME_OPTIONS: { value: ThemeMode; label: string; hint: string }[] = [
 
 export function SettingsPage() {
   const [themeMode, setThemeMode] = useThemeMode();
+  const [settings, setSettings] = useState<Settings | null>(null);
+  const [storage, setStorage] = useState<StorageUsage | null | undefined>(undefined);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    initializeDatabase()
+      .then(async () => {
+        const [storedSettings, usage] = await Promise.all([getSettings(), getStorageUsage()]);
+        if (!cancelled) {
+          setSettings(storedSettings);
+          setStorage(usage);
+        }
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setLoadError(error instanceof Error ? error.message : '無法讀取本機資料庫。');
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const storageLabel =
+    storage === undefined
+      ? '檢查中…'
+      : storage === null
+        ? '此瀏覽器不支援'
+        : storage.quota > 0
+          ? `${formatBytes(storage.usage)} / ${formatBytes(storage.quota)}`
+          : formatBytes(storage.usage);
 
   return (
     <div class="page">
@@ -17,6 +52,12 @@ export function SettingsPage() {
         title="設定"
         description="管理主題、資料備份與清除紀錄。所有資料只存在這個瀏覽器。"
       />
+
+      {loadError ? (
+        <p class="inline-alert" role="alert">
+          資料庫初始化失敗：{loadError}
+        </p>
+      ) : null}
 
       <section class="panel">
         <header class="panel-header">
@@ -46,22 +87,28 @@ export function SettingsPage() {
       <section class="panel">
         <header class="panel-header">
           <h2 class="panel-title">資料</h2>
-          <span class="badge">M2 起填入</span>
+          <span class="badge">IndexedDB</span>
         </header>
         <dl class="data-list">
           <div>
             <dt>資料版本</dt>
             <dd>
-              <code>1.0</code>
+              <code>{settings?.schemaVersion ?? '…'}</code>
             </dd>
           </div>
           <div>
             <dt>上次匯出</dt>
-            <dd>尚未匯出</dd>
+            <dd>
+              {settings
+                ? settings.lastExportAt
+                  ? formatDateTime(settings.lastExportAt)
+                  : '尚未匯出'
+                : '…'}
+            </dd>
           </div>
           <div>
             <dt>IndexedDB 使用量</dt>
-            <dd>尚未啟用</dd>
+            <dd>{storageLabel}</dd>
           </div>
         </dl>
       </section>

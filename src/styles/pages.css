@@ -33,6 +33,16 @@
   gap: 8px;
 }
 
+.inline-alert {
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--border));
+  border-radius: var(--radius-md);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
 /* ---------- Panels ---------- */
 
 .panel {

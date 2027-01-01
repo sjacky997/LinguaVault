@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { ThemeMode } from '../models/types';
 import { applyTheme, readThemeMode, saveThemeMode, watchSystemTheme } from './theme';
+import { updateSettings } from '../db/settings';
 
 const listeners = new Set<() => void>();
 
 export function setThemeMode(mode: ThemeMode): void {
   saveThemeMode(mode);
   listeners.forEach((listener) => listener());
+  // Mirror the preference into IndexedDB; failures are non-fatal for the UI.
+  void updateSettings({ theme: mode }).catch(() => undefined);
 }
 
 export function subscribeTheme(listener: () => void): () => void {
