@@ -482,7 +482,9 @@ export function SearchPage() {
                             {readings.map((reading) => (
                               <span class="entry-reading" key={reading.key}>
                                 <span class="entry-reading-label">{reading.label}</span>
-                                {reading.value}
+                                <span class="entry-reading-value" dir={language.direction}>
+                                  {reading.value}
+                                </span>
                               </span>
                             ))}
                           </p>

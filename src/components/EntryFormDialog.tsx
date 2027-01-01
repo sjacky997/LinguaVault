@@ -388,6 +388,7 @@ export function EntryFormDialog({
             class="input"
             value={draft.readings[field.key] ?? ''}
             placeholder={field.placeholder}
+            dir={language.direction}
             onInput={(event) => updateReading(field.key, event.currentTarget.value)}
           />
         </div>
