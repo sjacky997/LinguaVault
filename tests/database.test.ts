@@ -165,6 +165,28 @@ describe('database schema and seeding', () => {
     expect((await db.get('entries', 'builtin-greeting-en'))?.createdAt).toBe(LEGACY_BUILTIN_TIMESTAMP);
   });
 
+  it('adds the etymology field to templates from older installs', async () => {
+    await init();
+    const db = await getDatabase();
+    const yueTemplate = await db.get('fieldTemplates', 'yue');
+    expect(yueTemplate).toBeDefined();
+    if (!yueTemplate) return;
+
+    await db.put('fieldTemplates', {
+      ...yueTemplate,
+      fields: yueTemplate.fields.filter((field) => field.key !== 'etymology'),
+    });
+    await closeDatabase();
+    await initializeDatabase({ seedLoader });
+
+    const migrated = (await listFieldTemplates()).find((template) => template.id === 'yue');
+    expect(migrated?.fields.some((field) => field.key === 'etymology')).toBe(true);
+    const fields = migrated?.fields ?? [];
+    expect(fields.findIndex((field) => field.key === 'etymology')).toBeLessThan(
+      fields.findIndex((field) => field.key === 'tags'),
+    );
+  });
+
   it('shares one initialization promise for concurrent callers', async () => {
     let loaderCalls = 0;
     const countingLoader = async () => {

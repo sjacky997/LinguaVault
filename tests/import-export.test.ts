@@ -67,6 +67,7 @@ describe('export', () => {
       headword: 'export-test',
       readings: {},
       meanings: { zh: ['匯出測試'] },
+      etymology: '源自測試',
       tags: ['學習'],
     });
     await addFavorite(entry.id);
@@ -85,6 +86,7 @@ describe('export', () => {
     expect(bundle.languages).toHaveLength(19);
     expect(bundle.fieldTemplates).toHaveLength(19);
     expect(bundle.entries).toHaveLength(20);
+    expect(bundle.entries.find((item) => item.id === entry.id)?.etymology).toBe('源自測試');
     expect(bundle.grammars).toHaveLength(1);
     expect(bundle.favorites).toHaveLength(1);
     expect(bundle.concepts).toHaveLength(1);
@@ -109,6 +111,7 @@ describe('import', () => {
       headword: 'roundtrip',
       readings: {},
       meanings: { zh: ['往返回歸'] },
+      etymology: '往返語源',
     });
     await addFavorite(entry.id);
     await createGrammar({
@@ -139,6 +142,7 @@ describe('import', () => {
     expect(await db.count('tags')).toBe(bundle.tags.length);
     expect(await db.count('languages')).toBe(19);
     expect(await db.count('fieldTemplates')).toBe(19);
+    expect((await getEntry(entry.id))?.etymology).toBe('往返語源');
 
     const second = await applyImportBundle(bundle, 'skip');
     expect(second.counts.entries.add).toBe(0);
@@ -155,17 +159,20 @@ describe('import', () => {
       headword: 'override-test',
       readings: {},
       meanings: { zh: ['原始意思'] },
+      etymology: '原始語源',
     });
     const bundle = await exportDataBundle();
-    await updateEntry(entry.id, { meanings: { zh: ['本地修改'] } });
+    await updateEntry(entry.id, { meanings: { zh: ['本地修改'] }, etymology: '本地語源' });
 
     const skipped = await applyImportBundle(bundle, 'skip');
     expect(skipped.counts.entries.skip).toBe(bundle.entries.length);
     expect((await getEntry(entry.id))?.meanings.zh).toEqual(['本地修改']);
+    expect((await getEntry(entry.id))?.etymology).toBe('本地語源');
 
     const overwritten = await applyImportBundle(bundle, 'overwrite');
     expect(overwritten.counts.entries.overwrite).toBe(bundle.entries.length);
     expect((await getEntry(entry.id))?.meanings.zh).toEqual(['原始意思']);
+    expect((await getEntry(entry.id))?.etymology).toBe('原始語源');
   });
 
   it('keeps settings unchanged in add-only mode', async () => {

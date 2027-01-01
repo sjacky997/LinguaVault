@@ -12,6 +12,7 @@ const CORE_FIELD_KEYS = new Set([
   'synonyms',
   'antonyms',
   'usage',
+  'etymology',
   'tags',
 ]);
 
@@ -37,6 +38,7 @@ export interface EntryDraft {
   antonyms: string;
   tags: string;
   usage: string;
+  etymology: string;
   readings: Record<string, string>;
   extended: Record<string, string>;
 }
@@ -56,6 +58,7 @@ interface DraftFields {
   synonyms: string[];
   antonyms: string[];
   usage: string;
+  etymology: string;
   extended: Record<string, unknown>;
   tags: string[];
 }
@@ -181,6 +184,7 @@ function buildFields(
       synonyms: splitCommaList(draft.synonyms),
       antonyms: splitCommaList(draft.antonyms),
       usage: draft.usage.trim(),
+      etymology: draft.etymology.trim(),
       extended,
       tags: splitCommaList(draft.tags),
     },
@@ -199,6 +203,7 @@ export function createEmptyDraft(template: FieldTemplate): EntryDraft {
     antonyms: '',
     tags: '',
     usage: '',
+    etymology: '',
     readings: emptyStringMap(templateReadingKeys(template)),
     extended: emptyStringMap(templateExtendedKeys(template)),
   };
@@ -227,6 +232,7 @@ export function createDraftFromEntry(entry: Entry, template: FieldTemplate): Ent
     antonyms: entry.antonyms.join(', '),
     tags: entry.tags.join(', '),
     usage: entry.usage ?? '',
+    etymology: entry.etymology ?? '',
     readings: Object.fromEntries(
       templateReadingKeys(template).map((key) => [key, entry.readings[key] ?? '']),
     ),

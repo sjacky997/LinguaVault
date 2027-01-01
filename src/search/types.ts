@@ -8,6 +8,7 @@ export type SearchField =
   | 'synonyms'
   | 'antonyms'
   | 'usage'
+  | 'etymology'
   | 'tags';
 
 export interface SearchResultItem {

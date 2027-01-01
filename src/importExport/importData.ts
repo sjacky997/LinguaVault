@@ -137,6 +137,7 @@ function rebuildEntry(imported: Entry, id: string, createdAt: string, updatedAt:
       synonyms: imported.synonyms,
       antonyms: imported.antonyms,
       usage: imported.usage,
+      etymology: imported.etymology,
       extended: imported.extended,
       tags: imported.tags,
     },

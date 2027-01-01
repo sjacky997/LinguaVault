@@ -52,6 +52,7 @@ export interface Entry {
   synonyms: string[];
   antonyms: string[];
   usage?: string;
+  etymology?: string;
   extended: Record<string, unknown>;
   tags: string[];
   source: EntrySource;

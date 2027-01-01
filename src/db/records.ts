@@ -14,6 +14,7 @@ export interface NewEntryInput {
   synonyms?: string[];
   antonyms?: string[];
   usage?: string;
+  etymology?: string;
   extended?: Record<string, unknown>;
   tags?: string[];
 }
@@ -92,6 +93,7 @@ export function buildEntryRecord(input: NewEntryInput, meta: EntryMeta): Entry {
     synonyms: input.synonyms ?? [],
     antonyms: input.antonyms ?? [],
     usage: input.usage,
+    etymology: input.etymology,
     extended: input.extended ?? {},
     tags: input.tags ?? [],
     source: meta.source,

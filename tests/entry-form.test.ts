@@ -26,6 +26,7 @@ const existingEntry: Entry = {
   synonyms: ['您好'],
   antonyms: [],
   usage: '見面問候。',
+  etymology: '源自中古漢語「問候」。',
   extended: { extra: 'keep-me' },
   tags: ['問候'],
   source: 'manual',
@@ -39,6 +40,7 @@ describe('entry form drafts', () => {
     expect(draft.meanings.map((row) => row.language)).toEqual(['zh', 'en']);
     expect(draft.readings).toEqual({ kana: '', pitch: '' });
     expect(draft.extended).toEqual({});
+    expect(draft.etymology).toBe('');
     expect(draft.headword).toBe('');
   });
 
@@ -55,6 +57,7 @@ describe('entry form drafts', () => {
     draft.readings.yueping = 'si3';
     draft.synonyms = '甲, 乙，甲';
     draft.tags = 'tag1, tag2';
+    draft.etymology = '  源自測試  ';
 
     const result = draftToNewEntry(draft, yueTemplate, 'yue');
     expect(result.errors).toEqual([]);
@@ -66,6 +69,7 @@ describe('entry form drafts', () => {
       tone: '3',
       synonyms: ['甲', '乙'],
       tags: ['tag1', 'tag2'],
+      etymology: '源自測試',
     });
   });
 
@@ -102,6 +106,7 @@ describe('entry form drafts', () => {
     const draft = createDraftFromEntry(entry, template);
     expect(draft.extended).toEqual({ custom: 'old' });
     expect(draft.readings.yueping).toBe('nei5 hou2');
+    expect(draft.etymology).toBe('源自中古漢語「問候」。');
 
     draft.extended.custom = 'new';
     draft.headword = '您好';
@@ -111,6 +116,7 @@ describe('entry form drafts', () => {
       headword: '您好',
       readings: { yueping: 'nei5 hou2' },
       examples: [{ text: '你好！', translation: 'Hello!', source: 'built-in' }],
+      etymology: '源自中古漢語「問候」。',
       extended: { extra: 'keep-me', custom: 'new' },
     });
   });

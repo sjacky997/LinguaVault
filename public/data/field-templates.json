@@ -99,6 +99,14 @@
         "order": 10
       },
       {
+        "key": "etymology",
+        "label": "語源",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "可選，例如：源自中古漢語……",
+        "order": 11
+      },
+      {
         "key": "tags",
         "label": "標籤",
         "type": "tags",
@@ -200,6 +208,14 @@
         "order": 9
       },
       {
+        "key": "etymology",
+        "label": "語源",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "可選，例如：源自中古漢語……",
+        "order": 11
+      },
+      {
         "key": "tags",
         "label": "標籤",
         "type": "tags",
@@ -299,6 +315,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "etymology",
+        "label": "語源",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "可選，例如：源自中古漢語……",
+        "order": 11
       },
       {
         "key": "tags",
@@ -410,6 +434,14 @@
         "order": 10
       },
       {
+        "key": "etymology",
+        "label": "語源",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "可選，例如：源自中古漢語……",
+        "order": 11
+      },
+      {
         "key": "tags",
         "label": "標籤",
         "type": "tags",
@@ -509,6 +541,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "etymology",
+        "label": "語源",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "可選，例如：源自中古漢語……",
+        "order": 11
       },
       {
         "key": "tags",
@@ -612,6 +652,14 @@
         "order": 9
       },
       {
+        "key": "etymology",
+        "label": "語源",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "可選，例如：源自中古漢語……",
+        "order": 11
+      },
+      {
         "key": "tags",
         "label": "標籤",
         "type": "tags",
@@ -711,6 +759,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "etymology",
+        "label": "語源",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "可選，例如：源自中古漢語……",
+        "order": 11
       },
       {
         "key": "tags",
@@ -814,6 +870,14 @@
         "order": 9
       },
       {
+        "key": "etymology",
+        "label": "語源",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "可選，例如：源自中古漢語……",
+        "order": 11
+      },
+      {
         "key": "tags",
         "label": "標籤",
         "type": "tags",
@@ -913,6 +977,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "etymology",
+        "label": "語源",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "可選，例如：源自中古漢語……",
+        "order": 11
       },
       {
         "key": "tags",
@@ -1016,6 +1088,14 @@
         "order": 9
       },
       {
+        "key": "etymology",
+        "label": "語源",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "可選，例如：源自中古漢語……",
+        "order": 11
+      },
+      {
         "key": "tags",
         "label": "標籤",
         "type": "tags",
@@ -1115,6 +1195,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "etymology",
+        "label": "語源",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "可選，例如：源自中古漢語……",
+        "order": 11
       },
       {
         "key": "tags",
@@ -1218,6 +1306,14 @@
         "order": 9
       },
       {
+        "key": "etymology",
+        "label": "語源",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "可選，例如：源自中古漢語……",
+        "order": 11
+      },
+      {
         "key": "tags",
         "label": "標籤",
         "type": "tags",
@@ -1317,6 +1413,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "etymology",
+        "label": "語源",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "可選，例如：源自中古漢語……",
+        "order": 11
       },
       {
         "key": "tags",
@@ -1420,6 +1524,14 @@
         "order": 9
       },
       {
+        "key": "etymology",
+        "label": "語源",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "可選，例如：源自中古漢語……",
+        "order": 11
+      },
+      {
         "key": "tags",
         "label": "標籤",
         "type": "tags",
@@ -1519,6 +1631,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "etymology",
+        "label": "語源",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "可選，例如：源自中古漢語……",
+        "order": 11
       },
       {
         "key": "tags",
@@ -1622,6 +1742,14 @@
         "order": 9
       },
       {
+        "key": "etymology",
+        "label": "語源",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "可選，例如：源自中古漢語……",
+        "order": 11
+      },
+      {
         "key": "tags",
         "label": "標籤",
         "type": "tags",
@@ -1721,6 +1849,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "etymology",
+        "label": "語源",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "可選，例如：源自中古漢語……",
+        "order": 11
       },
       {
         "key": "tags",
@@ -1824,6 +1960,14 @@
         "order": 9
       },
       {
+        "key": "etymology",
+        "label": "語源",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "可選，例如：源自中古漢語……",
+        "order": 11
+      },
+      {
         "key": "tags",
         "label": "標籤",
         "type": "tags",
@@ -1923,6 +2067,14 @@
         "required": false,
         "placeholder": "可選",
         "order": 9
+      },
+      {
+        "key": "etymology",
+        "label": "語源",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "可選，例如：源自中古漢語……",
+        "order": 11
       },
       {
         "key": "tags",

@@ -248,6 +248,7 @@ function normalizeEntries(value: unknown, fallbackNow: string, languages: Set<st
         synonyms: asStringArray(record.synonyms, `${path}.synonyms`),
         antonyms: asStringArray(record.antonyms, `${path}.antonyms`),
         usage: asOptionalString(record.usage, `${path}.usage`),
+        etymology: asOptionalString(record.etymology, `${path}.etymology`),
         extended: asExtendedRecord(record.extended, `${path}.extended`),
         tags: asStringArray(record.tags, `${path}.tags`),
       },

@@ -337,6 +337,25 @@ export function EntryFormDialog({
       );
     }
 
+    if (field.key === 'etymology') {
+      return (
+        <div class="form-field form-field-wide" key={field.key}>
+          <label class="form-label" for={id}>
+            {field.label}
+            <RequiredMark required={required} />
+          </label>
+          <textarea
+            id={id}
+            class="input"
+            rows={3}
+            value={draft.etymology}
+            placeholder={field.placeholder}
+            onInput={(event) => updateDraft({ etymology: event.currentTarget.value })}
+          />
+        </div>
+      );
+    }
+
     if (field.key === 'usage') {
       return (
         <div class="form-field form-field-wide" key={field.key}>

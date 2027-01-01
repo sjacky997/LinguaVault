@@ -325,6 +325,10 @@ export function EntryDetailPage() {
                 <dd>{entry.usage || '—'}</dd>
               </div>
               <div>
+                <dt>語源</dt>
+                <dd>{entry.etymology || '—'}</dd>
+              </div>
+              <div>
                 <dt>標籤</dt>
                 <dd>
                   {entry.tags.length > 0 ? (

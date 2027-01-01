@@ -28,6 +28,7 @@ const FIELD_CONFIGS: FieldConfig[] = [
       ),
   },
   { key: 'usage', weight: 2, getValues: (entry) => [entry.usage ?? ''] },
+  { key: 'etymology', weight: 2, getValues: (entry) => [entry.etymology ?? ''] },
 ];
 
 interface IndexedField {

@@ -26,6 +26,7 @@ const FIELD_LABELS: Record<SearchField, string> = {
   synonyms: '同義詞',
   antonyms: '反義詞',
   usage: '用法',
+  etymology: '語源',
   tags: '標籤',
 };
 

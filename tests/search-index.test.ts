@@ -119,6 +119,7 @@ describe('SearchIndex substring and diacritic behavior', () => {
         tags: ['tag-one'],
         synonyms: ['synonym-one'],
         usage: 'used in tests',
+        etymology: 'from old french',
       }),
     ]);
 
@@ -126,6 +127,7 @@ describe('SearchIndex substring and diacritic behavior', () => {
     expect(index.search('tagone')).toHaveLength(1);
     expect(index.search('synonymone')).toHaveLength(1);
     expect(index.search('used in tests')).toHaveLength(1);
+    expect(index.search('old french')[0]?.matchedFields).toContain('etymology');
   });
 
   it('folds diacritics only when the option is enabled', () => {

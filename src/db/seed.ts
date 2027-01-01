@@ -1,4 +1,5 @@
 import type { IDBPDatabase } from 'idb';
+import { ETYMOLOGY_FIELD } from '../data/entryFields';
 import type { Concept, FieldTemplate, Language } from '../models/types';
 import { buildEntryKey } from '../lib/normalize';
 import { buildEntryRecord } from './records';
@@ -195,6 +196,29 @@ export async function ensureBuiltinData(
  * Explicitly re-writes built-in languages, field templates, words and concepts.
  * Used by the future "restore built-in data" action; it does not delete user data.
  */
+/**
+ * Adds the shared etymology field to templates from older installs.
+ * Field templates are built-in reference data and are not user editable.
+ */
+export async function migrateEntryEtymologyField(
+  db: IDBPDatabase<LinguaVaultDB>,
+): Promise<number> {
+  const transaction = db.transaction('fieldTemplates', 'readwrite');
+  const templates = await transaction.store.getAll();
+  let updated = 0;
+  for (const template of templates) {
+    if (template.fields.some((field) => field.key === ETYMOLOGY_FIELD.key)) continue;
+    const fields = [...template.fields];
+    const tagsIndex = fields.findIndex((field) => field.key === 'tags');
+    if (tagsIndex >= 0) fields.splice(tagsIndex, 0, { ...ETYMOLOGY_FIELD });
+    else fields.push({ ...ETYMOLOGY_FIELD });
+    await transaction.store.put({ ...template, fields });
+    updated += 1;
+  }
+  await transaction.done;
+  return updated;
+}
+
 /**
  * Existing installs seeded built-in entries with a timestamp that can appear newer
  * than user-created entries. Refresh untouched built-in timestamps in place.
