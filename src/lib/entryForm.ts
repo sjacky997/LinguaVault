@@ -1,5 +1,6 @@
 import { READING_FIELD_KEYS } from '../data/fieldTemplates';
 import type { EntryPatch, NewEntryInput } from '../db/records';
+import { splitCommaList } from './listInput';
 import type { Entry, Example, FieldTemplate } from '../models/types';
 
 const CORE_FIELD_KEYS = new Set([
@@ -95,17 +96,6 @@ function defaultMeanings(): MeaningDraft[] {
   ];
 }
 
-function splitList(value: string): string[] {
-  return [
-    ...new Set(
-      value
-        .split(/[,，]/)
-        .map((item) => item.trim())
-        .filter(Boolean),
-    ),
-  ];
-}
-
 function collectMeanings(rows: MeaningDraft[]): {
   meanings: Record<string, string[]>;
   errors: string[];
@@ -188,11 +178,11 @@ function buildFields(
       type: draft.type.trim(),
       tone: draft.tone.trim(),
       examples: buildExamples(draft.examples),
-      synonyms: splitList(draft.synonyms),
-      antonyms: splitList(draft.antonyms),
+      synonyms: splitCommaList(draft.synonyms),
+      antonyms: splitCommaList(draft.antonyms),
       usage: draft.usage.trim(),
       extended,
-      tags: splitList(draft.tags),
+      tags: splitCommaList(draft.tags),
     },
   };
 }
