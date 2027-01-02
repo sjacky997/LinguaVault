@@ -1,6 +1,6 @@
 # LinguaVault 資料模型（DATA_MODEL）
 
-文件版本：v1.3（M0–M3；M9.1 語源欄位、M9.2 語氣助詞）
+文件版本：v1.4（M0–M3；M9.1 語源、M9.2 語氣助詞、M9.3 多詞性）
 最後更新：2027-01-02
 
 本文件定義 LinguaVault v1.0 的資料結構、欄位模板、唯一鍵與正規化規則。實作型別位於 `src/models/types.ts`，內建語言清單位於 `src/data/languages.ts`。
@@ -84,7 +84,7 @@
 | `entryKey` | string | 是 | 衍生欄位：唯一鍵，見 §4.2；資料庫以此建立 unique index |
 | `readings` | `Record<string, string>` | 是 | 讀音，如 `{ kana: "…", yueping: "…", romaja: "…" }` |
 | `meanings` | `Record<string, string[]>` | 是 | 多語言釋義，如 `{ zh: ["…"], en: ["…"] }` |
-| `pos` | string | 否 | 詞性，如「名詞」「動詞」「語氣助詞」「感嘆詞」（可為自訂字串） |
+| `pos` | string | 否 | 詞性，可多個並以「、」分隔，如「名詞、動詞」；可為自訂字串 |
 | `type` | string | 否 | 類型，如「詞」「短語」「成語」「句子」「字」 |
 | `tone` | string | 否 | 語調／聲調 |
 | `examples` | `Example[]` | 否 | 例句，可含翻譯 |
@@ -205,7 +205,7 @@ grammarKey = languageId + '|' + normalize(title) + '|' + normalize(structure)
 {
   "schemaVersion": "1.0",
   "exportedAt": "2027-01-02T03:01:36.000Z",
-  "appVersion": "0.9.2",
+  "appVersion": "0.9.3",
   "languages": [],
   "fieldTemplates": [],
   "entries": [],
