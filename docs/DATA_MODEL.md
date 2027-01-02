@@ -1,6 +1,6 @@
 # LinguaVault 資料模型（DATA_MODEL）
 
-文件版本：v1.8（M0–M3；M9.1 語源、M9.2 語氣助詞、M9.3 多詞性、M9.4 內建老虎蟹、M9.5 標籤欄位遷移、M9.6 老虎蟹標籤、M9.7 內建仆街）
+文件版本：v1.9（M0–M3；M9.1 語源、M9.2 語氣助詞、M9.3 多詞性、M9.4 內建老虎蟹、M9.5 標籤欄位遷移、M9.6 老虎蟹標籤、M9.7 內建仆街、M9.8 普通話）
 最後更新：2027-01-02
 
 本文件定義 LinguaVault v1.0 的資料結構、欄位模板、唯一鍵與正規化規則。實作型別位於 `src/models/types.ts`，內建語言清單位於 `src/data/languages.ts`。
@@ -64,6 +64,7 @@
 | 日語 `ja` | 平假名 `kana`、語調 `pitch` |
 | 粵語 `yue` | 粵拼 `yueping`、聲調 `tone` |
 | 客家話 `hak` | 客家拼音 `hakkaPinyin`（可選） |
+| 普通話 `zh` | 拼音 `pinyin`、聲調 `tone` |
 | 阿拉伯語 `ar` | RTL、變音符號 `diacritics`（可選） |
 | 希伯來語 `he` | RTL、變音符號 `niqqud`（可選） |
 | 英語 `en` | 音標 `ipa`（可選） |
@@ -205,7 +206,7 @@ grammarKey = languageId + '|' + normalize(title) + '|' + normalize(structure)
 {
   "schemaVersion": "1.0",
   "exportedAt": "2027-01-02T03:01:36.000Z",
-  "appVersion": "0.9.7",
+  "appVersion": "0.9.8",
   "languages": [],
   "fieldTemplates": [],
   "entries": [],
@@ -221,29 +222,30 @@ grammarKey = languageId + '|' + normalize(title) + '|' + normalize(structure)
 - 不包含任何瀏覽器指紋或敏感資訊。
 - `settings` 匯出時包含 `schemaVersion`，但 `lastExportAt` 以匯出當下時間更新，避免匯入後誤判。
 
-## 11. 內建語言清單（19 種）
+## 11. 內建語言清單（20 種）
 
 | 順序 | id | 中文名 | 本地名稱 | 方向 | 啟用 |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `yue` | 粵語 | 粵語 | ltr | 是 |
 | 2 | `hak` | 客家話 | 客家話 | ltr | 是 |
-| 3 | `en` | 英語 | English | ltr | 是 |
-| 4 | `ja` | 日語 | 日本語 | ltr | 是 |
-| 5 | `ko` | 韓語 | 한국어 | ltr | 是 |
-| 6 | `es` | 西班牙語 | Español | ltr | 是 |
-| 7 | `ar` | 阿拉伯語 | العربية | rtl | 是 |
-| 8 | `fr` | 法語 | Français | ltr | 是 |
-| 9 | `de` | 德語 | Deutsch | ltr | 是 |
-| 10 | `ru` | 俄語 | Русский | ltr | 是 |
-| 11 | `hi` | 印地語 | हिन्दी | ltr | 是 |
-| 12 | `hu` | 匈牙利語 | Magyar | ltr | 是 |
-| 13 | `th` | 泰語 | ไทย | ltr | 是 |
-| 14 | `sw` | 史瓦希利語 | Kiswahili | ltr | 是 |
-| 15 | `vi` | 越南語 | Tiếng Việt | ltr | 是 |
-| 16 | `pl` | 波蘭語 | Polski | ltr | 是 |
-| 17 | `el` | 希臘語 | Ελληνικά | ltr | 是 |
-| 18 | `he` | 希伯來語 | עברית | rtl | 是 |
-| 19 | `la` | 拉丁語 | Latina | ltr | 是 |
+| 3 | `zh` | 普通話 | 普通話 | ltr | 是 |
+| 4 | `en` | 英語 | English | ltr | 是 |
+| 5 | `ja` | 日語 | 日本語 | ltr | 是 |
+| 6 | `ko` | 韓語 | 한국어 | ltr | 是 |
+| 7 | `es` | 西班牙語 | Español | ltr | 是 |
+| 8 | `ar` | 阿拉伯語 | العربية | rtl | 是 |
+| 9 | `fr` | 法語 | Français | ltr | 是 |
+| 10 | `de` | 德語 | Deutsch | ltr | 是 |
+| 11 | `ru` | 俄語 | Русский | ltr | 是 |
+| 12 | `hi` | 印地語 | हिन्दी | ltr | 是 |
+| 13 | `hu` | 匈牙利語 | Magyar | ltr | 是 |
+| 14 | `th` | 泰語 | ไทย | ltr | 是 |
+| 15 | `sw` | 史瓦希利語 | Kiswahili | ltr | 是 |
+| 16 | `vi` | 越南語 | Tiếng Việt | ltr | 是 |
+| 17 | `pl` | 波蘭語 | Polski | ltr | 是 |
+| 18 | `el` | 希臘語 | Ελληνικά | ltr | 是 |
+| 19 | `he` | 希伯來語 | עברית | rtl | 是 |
+| 20 | `la` | 拉丁語 | Latina | ltr | 是 |
 
 ## 12. 版本演進
 
@@ -256,7 +258,7 @@ grammarKey = languageId + '|' + normalize(title) + '|' + normalize(structure)
 - IndexedDB 名稱：`linguavault`，版本 `1`，共 8 個 stores：`languages`、`fieldTemplates`、`entries`、`concepts`、`grammars`、`favorites`、`tags`、`settings`。
 - `public/data/` 為內建資料來源：`languages.json`、`field-templates.json`、`builtin-entries.json`、`builtin-concepts.json`。
 - 首次啟動（`languages` store 為空）會載入上述 JSON；之後啟動只確保 `settings` 存在，不會覆蓋使用者資料。
-- 內建詞庫目前包含 19 個語言的「問候」詞條、粵語範例「老虎蟹」（標籤：俗語、口語、語氣）與「仆街」（標籤：粗口、罵人、口語、語氣；共 21 個內建詞條）與 1 個跨語言概念「問候」，來源標記為 `builtin`，時間戳固定為 `2027-01-01T00:00:00.000Z`（舊版以 `2027-01-02T00:00:00.000Z` 建立的未修改內建詞條會在啟動時遷移）。
+- 內建詞庫目前包含 20 個語言的「問候」詞條、粵語範例「老虎蟹」（標籤：俗語、口語、語氣）與「仆街」（標籤：粗口、罵人、口語、語氣；共 22 個內建詞條）與 1 個跨語言概念「問候」，來源標記為 `builtin`，時間戳固定為 `2027-01-01T00:00:00.000Z`（舊版以 `2027-01-02T00:00:00.000Z` 建立的未修改內建詞條會在啟動時遷移）。
 - 刪除詞條時會在同一交易內移除對應收藏，並清理概念中的 `entryIds` 與 `languageMap` 參照。
 - 資料存取 API 位於 `src/db/`：`entries.ts`、`grammars.ts`、`favorites.ts`、`concepts.ts`、`tags.ts`、`settings.ts`、`languages.ts`、`stats.ts`。
 - `restoreBuiltinData()` 會重新寫入內建資料但不刪除使用者資料，供 M8 的「恢復內建詞庫」使用。
