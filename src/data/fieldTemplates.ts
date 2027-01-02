@@ -1,5 +1,5 @@
 import type { FieldDefinition, FieldTemplate } from '../models/types';
-import { ETYMOLOGY_FIELD } from './entryFields';
+import { ETYMOLOGY_FIELD, TAGS_FIELD } from './entryFields';
 import { LANGUAGES } from './languages';
 import { POS_OPTIONS } from './posOptions';
 
@@ -15,10 +15,7 @@ const CORE_FIELDS: FieldDefinition[] = [
 ];
 
 /** Language-specific fields appended after the common core fields. */
-const COMMON_OPTIONAL_FIELDS: FieldDefinition[] = [
-  ETYMOLOGY_FIELD,
-  { key: 'tags', label: '標籤', type: 'tags', required: false, placeholder: '以逗號分隔，例如：問候, 日常', order: 99 },
-];
+const COMMON_OPTIONAL_FIELDS: FieldDefinition[] = [ETYMOLOGY_FIELD, TAGS_FIELD];
 
 const EXTRA_FIELDS: Record<string, FieldDefinition[]> = {
   ja: [

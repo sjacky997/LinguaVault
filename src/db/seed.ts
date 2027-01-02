@@ -1,5 +1,5 @@
 import type { IDBPDatabase } from 'idb';
-import { ETYMOLOGY_FIELD } from '../data/entryFields';
+import { ETYMOLOGY_FIELD, TAGS_FIELD } from '../data/entryFields';
 import { LANGUAGE_PARTICLE_POS } from '../data/posOptions';
 import type { Concept, FieldTemplate, Language } from '../models/types';
 import { buildEntryKey } from '../lib/normalize';
@@ -260,6 +260,27 @@ export async function migrateEntryEtymologyField(
     if (tagsIndex >= 0) fields.splice(tagsIndex, 0, { ...ETYMOLOGY_FIELD });
     else fields.push({ ...ETYMOLOGY_FIELD });
     await transaction.store.put({ ...template, fields });
+    updated += 1;
+  }
+  await transaction.done;
+  return updated;
+}
+
+/**
+ * Adds the shared tags field to templates from installs that predate it.
+ */
+export async function migrateTagsField(
+  db: IDBPDatabase<LinguaVaultDB>,
+): Promise<number> {
+  const transaction = db.transaction('fieldTemplates', 'readwrite');
+  const templates = await transaction.store.getAll();
+  let updated = 0;
+  for (const template of templates) {
+    if (template.fields.some((field) => field.key === TAGS_FIELD.key)) continue;
+    await transaction.store.put({
+      ...template,
+      fields: [...template.fields, { ...TAGS_FIELD }],
+    });
     updated += 1;
   }
   await transaction.done;

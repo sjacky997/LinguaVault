@@ -342,7 +342,9 @@ export function LanguagesPage() {
                   }
                   disabled={tagOptions.length === 0}
                 >
-                  <option value="">{tagOptions.length === 0 ? '尚未有標籤' : '全部'}</option>
+                  <option value="">
+                    {tagOptions.length === 0 ? '尚未有標籤，請先編輯詞條加入' : '全部'}
+                  </option>
                   {tagOptions.map((option) => (
                     <option key={option} value={option}>
                       {option}
