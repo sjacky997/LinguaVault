@@ -1,5 +1,6 @@
 import type { IDBPDatabase } from 'idb';
 import { ETYMOLOGY_FIELD } from '../data/entryFields';
+import { LANGUAGE_PARTICLE_POS } from '../data/posOptions';
 import type { Concept, FieldTemplate, Language } from '../models/types';
 import { buildEntryKey } from '../lib/normalize';
 import { buildEntryRecord } from './records';
@@ -212,6 +213,40 @@ export async function migrateEntryEtymologyField(
     const tagsIndex = fields.findIndex((field) => field.key === 'tags');
     if (tagsIndex >= 0) fields.splice(tagsIndex, 0, { ...ETYMOLOGY_FIELD });
     else fields.push({ ...ETYMOLOGY_FIELD });
+    await transaction.store.put({ ...template, fields });
+    updated += 1;
+  }
+  await transaction.done;
+  return updated;
+}
+
+/**
+ * Adds newer built-in POS options to templates from older installs.
+ */
+export async function migratePosOptions(
+  db: IDBPDatabase<LinguaVaultDB>,
+): Promise<number> {
+  const transaction = db.transaction('fieldTemplates', 'readwrite');
+  const templates = await transaction.store.getAll();
+  let updated = 0;
+  for (const template of templates) {
+    const posIndex = template.fields.findIndex((field) => field.key === 'pos');
+    if (posIndex < 0) continue;
+    const pos = template.fields[posIndex];
+    if (!pos) continue;
+    const options = [...(pos.options ?? [])];
+    if (options.includes(LANGUAGE_PARTICLE_POS)) continue;
+    const particleIndex = options.indexOf('助詞');
+    if (particleIndex >= 0) {
+      options.splice(particleIndex + 1, 0, LANGUAGE_PARTICLE_POS);
+    } else {
+      const otherIndex = options.indexOf('其他');
+      if (otherIndex >= 0) options.splice(otherIndex, 0, LANGUAGE_PARTICLE_POS);
+      else options.push(LANGUAGE_PARTICLE_POS);
+    }
+    const fields = template.fields.map((field, index) =>
+      index === posIndex ? { ...field, options } : field,
+    );
     await transaction.store.put({ ...template, fields });
     updated += 1;
   }

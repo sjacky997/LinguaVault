@@ -187,6 +187,30 @@ describe('database schema and seeding', () => {
     );
   });
 
+  it('adds the 語氣助詞 option to templates from older installs', async () => {
+    await init();
+    const db = await getDatabase();
+    const yueTemplate = await db.get('fieldTemplates', 'yue');
+    expect(yueTemplate).toBeDefined();
+    if (!yueTemplate) return;
+
+    await db.put('fieldTemplates', {
+      ...yueTemplate,
+      fields: yueTemplate.fields.map((field) =>
+        field.key === 'pos'
+          ? { ...field, options: (field.options ?? []).filter((option) => option !== '語氣助詞') }
+          : field,
+      ),
+    });
+    await closeDatabase();
+    await initializeDatabase({ seedLoader });
+
+    const migrated = (await listFieldTemplates()).find((template) => template.id === 'yue');
+    const pos = migrated?.fields.find((field) => field.key === 'pos');
+    expect(pos?.options).toContain('語氣助詞');
+    expect(pos?.options?.indexOf('語氣助詞')).toBe((pos?.options?.indexOf('助詞') ?? -1) + 1);
+  });
+
   it('shares one initialization promise for concurrent callers', async () => {
     let loaderCalls = 0;
     const countingLoader = async () => {

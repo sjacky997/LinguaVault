@@ -1,11 +1,12 @@
 import type { FieldDefinition, FieldTemplate } from '../models/types';
 import { ETYMOLOGY_FIELD } from './entryFields';
 import { LANGUAGES } from './languages';
+import { POS_OPTIONS } from './posOptions';
 
 const CORE_FIELDS: FieldDefinition[] = [
   { key: 'headword', label: '詞彙', type: 'text', required: true, placeholder: '輸入詞彙或字', order: 1 },
   { key: 'meanings', label: '意思', type: 'textarea', required: true, placeholder: '多語言釋義，每行一項', order: 2 },
-  { key: 'pos', label: '詞性', type: 'select', required: false, order: 3, options: ['名詞', '動詞', '形容詞', '副詞', '代詞', '數詞', '量詞', '介詞', '連詞', '助詞', '感嘆詞', '其他'] },
+  { key: 'pos', label: '詞性', type: 'select', required: false, order: 3, options: [...POS_OPTIONS] },
   { key: 'type', label: '類型', type: 'select', required: false, order: 4, options: ['詞', '短語', '成語', '句子', '字'] },
   { key: 'examples', label: '例子', type: 'list', required: false, order: 5 },
   { key: 'synonyms', label: '同義詞', type: 'tags', required: false, order: 6 },

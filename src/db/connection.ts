@@ -12,6 +12,7 @@ import {
   ensureBuiltinData,
   migrateEntryEtymologyField,
   migrateLegacyBuiltinTimestamps,
+  migratePosOptions,
   type SeedLoader,
 } from './seed';
 
@@ -48,6 +49,7 @@ export function initializeDatabase(
       const db = await getDatabase();
       await ensureBuiltinData(db, options.seedLoader);
       await migrateEntryEtymologyField(db);
+      await migratePosOptions(db);
       await migrateLegacyBuiltinTimestamps(db);
       const settings = await db.get('settings', SETTINGS_KEY);
       if (!settings) {

@@ -47,6 +47,14 @@ describe('field templates', () => {
     }
   });
 
+  it('includes 語氣助詞 as a POS option', () => {
+    for (const template of FIELD_TEMPLATES) {
+      const pos = template.fields.find((field) => field.key === 'pos');
+      expect(pos?.options).toContain('語氣助詞');
+      expect(pos?.options?.indexOf('語氣助詞')).toBe((pos?.options?.indexOf('助詞') ?? -1) + 1);
+    }
+  });
+
   it('adds Japanese kana and pitch fields', () => {
     expect(keys('ja')).toEqual(expect.arrayContaining(['kana', 'pitch']));
   });
