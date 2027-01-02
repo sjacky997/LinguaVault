@@ -9,6 +9,7 @@ import {
   listLanguages,
 } from '../db';
 import { primaryMeaning, readingDisplays } from '../lib/entryDisplay';
+import { parsePositions } from '../lib/pos';
 import { SearchIndex } from '../search/searchIndex';
 import type {
   SearchField,
@@ -474,7 +475,11 @@ export function SearchPage() {
                             {entry.headword}
                           </a>
                           <div class="entry-badges">
-                            {entry.pos ? <span class="badge">{entry.pos}</span> : null}
+                            {parsePositions(entry.pos).map((pos) => (
+                              <span class="badge" key={pos}>
+                                {pos}
+                              </span>
+                            ))}
                             {entry.type ? <span class="badge">{entry.type}</span> : null}
                           </div>
                         </div>

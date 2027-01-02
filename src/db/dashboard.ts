@@ -1,4 +1,5 @@
 import type { Entry, Language } from '../models/types';
+import { parsePositions } from '../lib/pos';
 import { getDatabase } from './connection';
 
 export interface DashboardStats {
@@ -76,14 +77,17 @@ export async function getDashboardData(): Promise<DashboardData> {
     addCount(entryCounts, entry.languageId);
     addTags(tagCountsMap, entry.tags);
 
-    const pos = entry.pos?.trim() || '未分類';
-    addCount(allPositions, pos);
+    const positions = parsePositions(entry.pos);
+    const countedPositions = positions.length > 0 ? positions : ['未分類'];
     let posMap = posByLanguageMap.get(entry.languageId);
     if (!posMap) {
       posMap = new Map<string, number>();
       posByLanguageMap.set(entry.languageId, posMap);
     }
-    addCount(posMap, pos);
+    for (const pos of countedPositions) {
+      addCount(allPositions, pos);
+      addCount(posMap, pos);
+    }
   }
 
   for (const grammar of grammars) {

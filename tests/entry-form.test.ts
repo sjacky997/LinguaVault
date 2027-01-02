@@ -40,6 +40,7 @@ describe('entry form drafts', () => {
     expect(draft.meanings.map((row) => row.language)).toEqual(['zh', 'en']);
     expect(draft.readings).toEqual({ kana: '', pitch: '' });
     expect(draft.extended).toEqual({});
+    expect(draft.pos).toEqual([]);
     expect(draft.etymology).toBe('');
     expect(draft.headword).toBe('');
   });
@@ -51,7 +52,7 @@ describe('entry form drafts', () => {
       { language: 'ZH', text: '測試\n試驗' },
       { language: 'en', text: 'test' },
     ];
-    draft.pos = '名詞';
+    draft.pos = ['名詞'];
     draft.type = '詞';
     draft.tone = '3';
     draft.readings.yueping = 'si3';
@@ -106,6 +107,7 @@ describe('entry form drafts', () => {
     const draft = createDraftFromEntry(entry, template);
     expect(draft.extended).toEqual({ custom: 'old' });
     expect(draft.readings.yueping).toBe('nei5 hou2');
+    expect(draft.pos).toEqual(['感嘆詞']);
     expect(draft.etymology).toBe('源自中古漢語「問候」。');
 
     draft.extended.custom = 'new';
@@ -119,6 +121,20 @@ describe('entry form drafts', () => {
       etymology: '源自中古漢語「問候」。',
       extended: { extra: 'keep-me', custom: 'new' },
     });
+  });
+
+  it('combines multiple positions in the template order', () => {
+    const draft = createEmptyDraft(yueTemplate);
+    draft.headword = '跑';
+    draft.meanings = [{ language: 'zh', text: '跑步' }];
+    draft.pos = ['動詞', '名詞', '動詞'];
+
+    const result = draftToNewEntry(draft, yueTemplate, 'yue');
+    expect(result.errors).toEqual([]);
+    expect(result.input?.pos).toBe('名詞、動詞');
+
+    const existing: Entry = { ...existingEntry, pos: '名詞、動詞' };
+    expect(createDraftFromEntry(existing, yueTemplate).pos).toEqual(['名詞', '動詞']);
   });
 
   it('clears empty reading fields while preserving unrelated readings', () => {

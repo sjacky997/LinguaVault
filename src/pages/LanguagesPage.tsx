@@ -14,6 +14,7 @@ import {
 } from '../db';
 import { formatDateTime } from '../lib/format';
 import { formatReadingLine, primaryMeaning, readingDisplays } from '../lib/entryDisplay';
+import { parsePositions } from '../lib/pos';
 import type { Entry, FieldTemplate, Language } from '../models/types';
 
 type SortMode = 'created-desc' | 'headword-asc' | 'reading-asc';
@@ -180,7 +181,7 @@ export function LanguagesPage() {
   const isLoading = loading || Boolean(selectedLanguage && entriesLanguageId !== selectedLanguage.id);
   const posOptions = uniqueStrings([
     ...(template?.fields.find((field) => field.key === 'pos')?.options ?? []),
-    ...entriesForSelected.map((entry) => entry.pos ?? ''),
+    ...entriesForSelected.flatMap((entry) => parsePositions(entry.pos)),
   ]);
   const typeOptions = uniqueStrings([
     ...(template?.fields.find((field) => field.key === 'type')?.options ?? []),
@@ -189,7 +190,7 @@ export function LanguagesPage() {
   const tagOptions = uniqueStrings(entriesForSelected.flatMap((entry) => entry.tags));
 
   const filteredEntries = entriesForSelected.filter((entry) => {
-    if (filters.pos && entry.pos !== filters.pos) return false;
+    if (filters.pos && !parsePositions(entry.pos).includes(filters.pos)) return false;
     if (filters.type && entry.type !== filters.type) return false;
     if (filters.tag && !entry.tags.includes(filters.tag)) return false;
     return true;
@@ -437,7 +438,11 @@ export function LanguagesPage() {
                           {entry.headword}
                         </a>
                         <div class="entry-badges">
-                          {entry.pos ? <span class="badge">{entry.pos}</span> : null}
+                          {parsePositions(entry.pos).map((pos) => (
+                            <span class="badge" key={pos}>
+                              {pos}
+                            </span>
+                          ))}
                           {entry.type ? <span class="badge">{entry.type}</span> : null}
                         </div>
                       </div>

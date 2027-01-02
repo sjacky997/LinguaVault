@@ -1,6 +1,7 @@
 import { READING_FIELD_KEYS } from '../data/fieldTemplates';
 import type { EntryPatch, NewEntryInput } from '../db/records';
 import { splitCommaList } from './listInput';
+import { formatPositions, parsePositions } from './pos';
 import type { Entry, Example, FieldTemplate } from '../models/types';
 
 const CORE_FIELD_KEYS = new Set([
@@ -30,7 +31,7 @@ export interface ExampleDraft {
 export interface EntryDraft {
   headword: string;
   meanings: MeaningDraft[];
-  pos: string;
+  pos: string[];
   type: string;
   tone: string;
   examples: ExampleDraft[];
@@ -177,7 +178,10 @@ function buildFields(
       headword,
       readings,
       meanings,
-      pos: draft.pos.trim(),
+      pos: formatPositions(
+        draft.pos,
+        template.fields.find((field) => field.key === 'pos')?.options ?? [],
+      ),
       type: draft.type.trim(),
       tone: draft.tone.trim(),
       examples: buildExamples(draft.examples),
@@ -195,7 +199,7 @@ export function createEmptyDraft(template: FieldTemplate): EntryDraft {
   return {
     headword: '',
     meanings: defaultMeanings(),
-    pos: '',
+    pos: [],
     type: '',
     tone: '',
     examples: [],
@@ -220,7 +224,7 @@ export function createDraftFromEntry(entry: Entry, template: FieldTemplate): Ent
             text: values.join('\n'),
           }))
         : defaultMeanings(),
-    pos: entry.pos ?? '',
+    pos: parsePositions(entry.pos),
     type: entry.type ?? '',
     tone: entry.tone ?? '',
     examples: entry.examples.map((example) => ({

@@ -86,6 +86,15 @@ export function EntryFormDialog({
     }));
   }
 
+  function togglePos(value: string) {
+    setDraft((previous) => ({
+      ...previous,
+      pos: previous.pos.includes(value)
+        ? previous.pos.filter((item) => item !== value)
+        : [...previous.pos, value],
+    }));
+  }
+
   function updateExtended(key: string, value: string) {
     setDraft((previous) => ({
       ...previous,
@@ -278,8 +287,40 @@ export function EntryFormDialog({
       );
     }
 
-    if (field.key === 'pos' || field.key === 'type') {
-      const current = field.key === 'pos' ? draft.pos : draft.type;
+    if (field.key === 'pos') {
+      const selected = new Set(draft.pos);
+      const options = [...(field.options ?? [])];
+      for (const value of draft.pos) {
+        if (!options.includes(value)) options.push(value);
+      }
+      return (
+        <fieldset class="form-field form-field-wide" key={field.key}>
+          <legend class="form-label">
+            {field.label}
+            <RequiredMark required={required} />
+            <span class="form-hint-inline">可選多個</span>
+          </legend>
+          <div class="pos-options">
+            {options.map((option) => {
+              const checked = selected.has(option);
+              return (
+                <label class={`pos-option${checked ? ' is-selected' : ''}`} key={option}>
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => togglePos(option)}
+                  />
+                  <span>{option}</span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      );
+    }
+
+    if (field.key === 'type') {
+      const current = draft.type;
       return (
         <div class="form-field" key={field.key}>
           <label class="form-label" for={id}>
@@ -290,13 +331,7 @@ export function EntryFormDialog({
             id={id}
             class="input"
             value={current}
-            onChange={(event) =>
-              updateDraft(
-                field.key === 'pos'
-                  ? { pos: event.currentTarget.value }
-                  : { type: event.currentTarget.value },
-              )
-            }
+            onChange={(event) => updateDraft({ type: event.currentTarget.value })}
           >
             <option value="">（未指定）</option>
             {selectOptions(field, current).map((option) => (

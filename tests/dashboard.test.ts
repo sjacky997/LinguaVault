@@ -61,6 +61,28 @@ describe('getDashboardData', () => {
     expect(data.tagCounts).toEqual([]);
   });
 
+  it('counts each part of speech on entries with multiple positions', async () => {
+    await init();
+    await createEntry({
+      languageId: 'en',
+      headword: 'run',
+      readings: {},
+      meanings: { zh: ['跑'] },
+      pos: '名詞、動詞',
+    });
+
+    const data = await getDashboardData();
+    const all = new Map((data.posByLanguage.all ?? []).map((item) => [item.pos, item.count]));
+    const english = new Map(
+      (data.posByLanguage.en ?? []).map((item) => [item.pos, item.count]),
+    );
+    expect(all.get('名詞')).toBe(1);
+    expect(all.get('動詞')).toBe(1);
+    expect(all.get('感嘆詞')).toBe(19);
+    expect(english.get('名詞')).toBe(1);
+    expect(english.get('動詞')).toBe(1);
+  });
+
   it('counts grammars, favorites, positions, recent entries and tags', async () => {
     await init();
 

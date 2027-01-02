@@ -16,6 +16,7 @@ import {
   removeFavorite,
 } from '../db';
 import { formatDateTime } from '../lib/format';
+import { parsePositions } from '../lib/pos';
 import { readingDisplays } from '../lib/entryDisplay';
 import { meaningLanguageLabel } from '../lib/meaningLanguages';
 import type { Concept, Entry, EntrySource, FieldTemplate, Language } from '../models/types';
@@ -201,7 +202,11 @@ export function EntryDetailPage() {
             </p>
           ) : null}
           <div class="entry-badges">
-            {entry.pos ? <span class="badge">{entry.pos}</span> : null}
+            {parsePositions(entry.pos).map((pos) => (
+              <span class="badge" key={pos}>
+                {pos}
+              </span>
+            ))}
             {entry.type ? <span class="badge">{entry.type}</span> : null}
             {entry.tags.map((tag) => (
               <span class="tag" key={tag}>
