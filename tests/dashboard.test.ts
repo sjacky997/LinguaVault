@@ -47,16 +47,24 @@ describe('getDashboardData', () => {
     expect(data.stats).toEqual({
       languageCount: 19,
       enabledLanguageCount: 19,
-      entryCount: 19,
+      entryCount: 20,
       grammarCount: 0,
       favoriteCount: 0,
     });
     expect(data.languageStats).toHaveLength(19);
     expect(data.languageStats[0]?.language.id).toBe('yue');
-    expect(data.languageStats[0]?.entryCount).toBe(1);
+    expect(data.languageStats[0]?.entryCount).toBe(2);
     expect(data.languageStats[0]?.grammarCount).toBe(0);
-    expect(data.posByLanguage.all).toEqual([{ pos: '感嘆詞', count: 19 }]);
-    expect(data.posByLanguage.yue).toEqual([{ pos: '感嘆詞', count: 1 }]);
+    expect(data.posByLanguage.all).toEqual([
+      { pos: '感嘆詞', count: 19 },
+      { pos: '名詞', count: 1 },
+      { pos: '語氣助詞', count: 1 },
+    ]);
+    expect(data.posByLanguage.yue).toEqual([
+      { pos: '名詞', count: 1 },
+      { pos: '感嘆詞', count: 1 },
+      { pos: '語氣助詞', count: 1 },
+    ]);
     expect(data.recentEntries).toHaveLength(5);
     expect(data.tagCounts).toEqual([]);
   });
@@ -76,7 +84,8 @@ describe('getDashboardData', () => {
     const english = new Map(
       (data.posByLanguage.en ?? []).map((item) => [item.pos, item.count]),
     );
-    expect(all.get('名詞')).toBe(1);
+    expect(all.get('名詞')).toBe(2);
+    expect(all.get('語氣助詞')).toBe(1);
     expect(all.get('動詞')).toBe(1);
     expect(all.get('感嘆詞')).toBe(19);
     expect(english.get('名詞')).toBe(1);
@@ -105,7 +114,7 @@ describe('getDashboardData', () => {
     });
 
     const data = await getDashboardData();
-    expect(data.stats.entryCount).toBe(20);
+    expect(data.stats.entryCount).toBe(21);
     expect(data.stats.grammarCount).toBe(1);
     expect(data.stats.favoriteCount).toBe(1);
 
@@ -116,7 +125,8 @@ describe('getDashboardData', () => {
 
     expect(data.posByLanguage.all).toEqual([
       { pos: '感嘆詞', count: 19 },
-      { pos: '名詞', count: 1 },
+      { pos: '名詞', count: 2 },
+      { pos: '語氣助詞', count: 1 },
     ]);
     expect(data.posByLanguage.en).toEqual([
       { pos: '名詞', count: 1 },

@@ -85,7 +85,7 @@ describe('export', () => {
     expect(bundle.appVersion.length).toBeGreaterThan(0);
     expect(bundle.languages).toHaveLength(19);
     expect(bundle.fieldTemplates).toHaveLength(19);
-    expect(bundle.entries).toHaveLength(20);
+    expect(bundle.entries).toHaveLength(21);
     expect(bundle.entries.find((item) => item.id === entry.id)?.etymology).toBe('源自測試');
     expect(bundle.grammars).toHaveLength(1);
     expect(bundle.favorites).toHaveLength(1);
@@ -234,7 +234,7 @@ describe('clear and restore', () => {
 
     expect(await getEntry(entry.id)).toBeUndefined();
     expect(await getEntry('builtin-greeting-yue')).toBeDefined();
-    expect(await listEntries()).toHaveLength(19);
+    expect(await listEntries()).toHaveLength(20);
     const concepts = await listConcepts();
     expect(concepts).toHaveLength(1);
     expect(concepts[0]?.id).toBe('builtin-concept-greeting');
@@ -248,7 +248,7 @@ describe('clear and restore', () => {
   it('clears all records but keeps languages and templates, then restores built-ins', async () => {
     await init();
     const result = await clearAllData();
-    expect(result.entries).toBe(19);
+    expect(result.entries).toBe(20);
     expect(result.concepts).toBe(1);
 
     const db = await getDatabase();
@@ -261,8 +261,8 @@ describe('clear and restore', () => {
     expect(await db.count('fieldTemplates')).toBe(19);
 
     const restored = await restoreBuiltinDictionary(seedLoader);
-    expect(restored.restoredEntries).toBe(19);
-    expect(await db.count('entries')).toBe(19);
+    expect(restored.restoredEntries).toBe(20);
+    expect(await db.count('entries')).toBe(20);
     expect(await db.count('concepts')).toBe(1);
   });
 
@@ -282,10 +282,10 @@ describe('clear and restore', () => {
 
     const restored = await restoreBuiltinDictionary(seedLoader);
     expect(restored.skippedEntries).toBe(1);
-    expect(restored.restoredEntries).toBe(18);
+    expect(restored.restoredEntries).toBe(19);
     expect(await getEntry('builtin-greeting-yue')).toBeUndefined();
     expect((await getEntry(userEntry.id))?.headword).toBe('你好');
-    expect(await listEntries()).toHaveLength(19);
+    expect(await listEntries()).toHaveLength(20);
 
     const concepts = await getConceptsForEntry(userEntry.id);
     expect(concepts.map((concept) => concept.id)).toContain('builtin-concept-greeting');

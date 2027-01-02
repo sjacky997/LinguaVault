@@ -25,10 +25,10 @@ describe('built-in JSON files', () => {
     expect(() => validateSeedData(seedData)).not.toThrow();
   });
 
-  it('contains a greeting entry for every language', () => {
+  it('contains a greeting entry for every language plus the tiger-crab example', () => {
     const entryLanguages = new Set(seedData.entries.map((entry) => entry.languageId));
     expect(entryLanguages).toEqual(new Set(LANGUAGES.map((language) => language.id)));
-    expect(seedData.entries).toHaveLength(19);
+    expect(seedData.entries).toHaveLength(20);
   });
 
   it('uses only readings fields that exist in the language template', () => {
@@ -42,11 +42,26 @@ describe('built-in JSON files', () => {
     }
   });
 
-  it('links the greeting concept to all 19 entries', () => {
+  it('links the greeting concept to all 19 greeting entries', () => {
     const concept = seedData.concepts[0];
+    const greetingIds = new Set(
+      seedData.entries
+        .filter((entry) => entry.id.startsWith('builtin-greeting-'))
+        .map((entry) => entry.id),
+    );
     expect(concept?.entryIds).toHaveLength(19);
     expect(Object.keys(concept?.languageMap ?? {})).toHaveLength(19);
-    expect(new Set(concept?.entryIds)).toEqual(new Set(seedData.entries.map((entry) => entry.id)));
+    expect(new Set(concept?.entryIds)).toEqual(greetingIds);
+  });
+
+  it('includes the 老虎蟹 multi-POS example', () => {
+    const entry = seedData.entries.find((item) => item.id === 'builtin-tiger-crab-yue');
+    expect(entry).toBeDefined();
+    expect(entry?.headword).toBe('老虎蟹');
+    expect(entry?.pos).toBe('名詞、語氣助詞');
+    expect(entry?.meanings.zh).toHaveLength(2);
+    expect(entry?.etymology).toContain('老虎');
+    expect(entry?.examples).toHaveLength(2);
   });
 
   it('rejects duplicate seed entries', () => {

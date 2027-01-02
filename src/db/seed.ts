@@ -4,7 +4,7 @@ import { LANGUAGE_PARTICLE_POS } from '../data/posOptions';
 import type { Concept, FieldTemplate, Language } from '../models/types';
 import { buildEntryKey } from '../lib/normalize';
 import { buildEntryRecord } from './records';
-import type { LinguaVaultDB } from './schema';
+import { createDefaultSettings, type LinguaVaultDB } from './schema';
 import type { NewEntryInput } from './records';
 
 export type BuiltinEntrySeed = Omit<NewEntryInput, 'id'> & { id: string };
@@ -17,6 +17,9 @@ export interface SeedData {
 }
 
 export type SeedLoader = () => Promise<SeedData>;
+
+export const TIGER_CRAB_ENTRY_ID = 'builtin-tiger-crab-yue';
+export const TIGER_CRAB_MIGRATION_KEY = 'migration:builtin-tiger-crab-yue';
 
 /** Fixed timestamp keeps built-in data deterministic across installs and exports. */
 export const BUILTIN_TIMESTAMP = '2027-01-01T00:00:00.000Z';
@@ -197,6 +200,49 @@ export async function ensureBuiltinData(
  * Explicitly re-writes built-in languages, field templates, words and concepts.
  * Used by the future "restore built-in data" action; it does not delete user data.
  */
+/**
+ * Adds the new built-in tiger-crab example to existing installs exactly once.
+ */
+export async function migrateTigerCrabEntry(
+  db: IDBPDatabase<LinguaVaultDB>,
+  loader: SeedLoader = loadSeedDataFromPublic,
+): Promise<boolean> {
+  const marker = await db.get('settings', TIGER_CRAB_MIGRATION_KEY);
+  if (marker) return false;
+
+  const existing = await db.get('entries', TIGER_CRAB_ENTRY_ID);
+  if (!existing) {
+    const data = await loader();
+    validateSeedData(data);
+    const seed = data.entries.find((entry) => entry.id === TIGER_CRAB_ENTRY_ID);
+    if (seed) {
+      const entries = await db.getAll('entries');
+      const key = buildEntryKey({
+        languageId: seed.languageId,
+        headword: seed.headword,
+        readings: seed.readings ?? {},
+        pos: seed.pos,
+        type: seed.type,
+      });
+      const conflict = entries.find((entry) => entry.entryKey === key);
+      if (!conflict) {
+        await db.put(
+          'entries',
+          buildEntryRecord(seed, {
+            id: seed.id,
+            source: 'builtin',
+            createdAt: BUILTIN_TIMESTAMP,
+            updatedAt: BUILTIN_TIMESTAMP,
+          }),
+        );
+      }
+    }
+  }
+
+  await db.put('settings', createDefaultSettings(), TIGER_CRAB_MIGRATION_KEY);
+  return true;
+}
+
 /**
  * Adds the shared etymology field to templates from older installs.
  * Field templates are built-in reference data and are not user editable.
