@@ -60,8 +60,11 @@ describe('built-in JSON files', () => {
     expect(entry?.headword).toBe('老虎蟹');
     expect(entry?.pos).toBe('名詞、語氣助詞');
     expect(entry?.meanings.zh).toHaveLength(2);
-    expect(entry?.etymology).toContain('老虎');
+    expect(entry?.etymology).toContain('粗口');
     expect(entry?.examples).toHaveLength(2);
+    expect(entry?.readings).toEqual({ yueping: 'lou fu haai' });
+    expect(entry?.tone).toBe('5-2-5');
+    expect(entry?.tags).toEqual(['俗語', '口語', '語氣']);
   });
 
   it('rejects duplicate seed entries', () => {

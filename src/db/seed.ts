@@ -20,6 +20,7 @@ export type SeedLoader = () => Promise<SeedData>;
 
 export const TIGER_CRAB_ENTRY_ID = 'builtin-tiger-crab-yue';
 export const TIGER_CRAB_MIGRATION_KEY = 'migration:builtin-tiger-crab-yue';
+export const TIGER_CRAB_TAGS_MIGRATION_KEY = 'migration:builtin-tiger-crab-tags';
 
 /** Fixed timestamp keeps built-in data deterministic across installs and exports. */
 export const BUILTIN_TIMESTAMP = '2027-01-01T00:00:00.000Z';
@@ -240,6 +241,31 @@ export async function migrateTigerCrabEntry(
   }
 
   await db.put('settings', createDefaultSettings(), TIGER_CRAB_MIGRATION_KEY);
+  return true;
+}
+
+/**
+ * Adds the built-in tiger-crab tags to existing installs without overwriting
+ * the entry fields the user may have edited.
+ */
+export async function migrateTigerCrabTags(
+  db: IDBPDatabase<LinguaVaultDB>,
+  loader: SeedLoader = loadSeedDataFromPublic,
+): Promise<boolean> {
+  const marker = await db.get('settings', TIGER_CRAB_TAGS_MIGRATION_KEY);
+  if (marker) return false;
+
+  const existing = await db.get('entries', TIGER_CRAB_ENTRY_ID);
+  if (existing && existing.tags.length === 0) {
+    const data = await loader();
+    validateSeedData(data);
+    const seed = data.entries.find((entry) => entry.id === TIGER_CRAB_ENTRY_ID);
+    if (seed?.tags?.length) {
+      await db.put('entries', { ...existing, tags: [...seed.tags] });
+    }
+  }
+
+  await db.put('settings', createDefaultSettings(), TIGER_CRAB_TAGS_MIGRATION_KEY);
   return true;
 }
 

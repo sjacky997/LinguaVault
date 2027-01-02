@@ -66,7 +66,11 @@ describe('getDashboardData', () => {
       { pos: '語氣助詞', count: 1 },
     ]);
     expect(data.recentEntries).toHaveLength(5);
-    expect(data.tagCounts).toEqual([]);
+    expect(data.tagCounts).toEqual([
+      { tag: '俗語', count: 1 },
+      { tag: '口語', count: 1 },
+      { tag: '語氣', count: 1 },
+    ]);
   });
 
   it('counts each part of speech on entries with multiple positions', async () => {

@@ -28,6 +28,7 @@ import {
   migrateLegacyBuiltinTimestamps,
   TIGER_CRAB_ENTRY_ID,
   TIGER_CRAB_MIGRATION_KEY,
+  TIGER_CRAB_TAGS_MIGRATION_KEY,
   listConcepts,
   listEntriesByLanguage,
   listFavorites,
@@ -157,6 +158,23 @@ describe('database schema and seeding', () => {
     await initializeDatabase({ seedLoader });
 
     expect(await getEntry(TIGER_CRAB_ENTRY_ID)).toBeUndefined();
+  });
+
+  it('adds tags to an existing tiger-crab entry without overwriting user edits', async () => {
+    await init();
+    const db = await getDatabase();
+    const tiger = await db.get('entries', TIGER_CRAB_ENTRY_ID);
+    expect(tiger).toBeDefined();
+    if (!tiger) return;
+
+    await db.put('entries', { ...tiger, tags: [], etymology: '使用者修改的語源' });
+    await db.delete('settings', TIGER_CRAB_TAGS_MIGRATION_KEY);
+    await closeDatabase();
+    await initializeDatabase({ seedLoader });
+
+    const migrated = await getEntry(TIGER_CRAB_ENTRY_ID);
+    expect(migrated?.tags).toEqual(['俗語', '口語', '語氣']);
+    expect(migrated?.etymology).toBe('使用者修改的語源');
   });
 
   it('migrates legacy built-in timestamps without touching edited built-ins', async () => {

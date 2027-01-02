@@ -15,6 +15,7 @@ import {
   migratePosOptions,
   migrateTagsField,
   migrateTigerCrabEntry,
+  migrateTigerCrabTags,
   type SeedLoader,
 } from './seed';
 
@@ -51,6 +52,7 @@ export function initializeDatabase(
       const db = await getDatabase();
       await ensureBuiltinData(db, options.seedLoader);
       await migrateTigerCrabEntry(db, options.seedLoader);
+      await migrateTigerCrabTags(db, options.seedLoader);
       await migrateEntryEtymologyField(db);
       await migrateTagsField(db);
       await migratePosOptions(db);
