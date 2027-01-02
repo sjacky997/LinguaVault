@@ -1,6 +1,6 @@
 # LinguaVault 資料模型（DATA_MODEL）
 
-文件版本：v1.10（M0–M3；M9.1 語源、M9.2 語氣助詞、M9.3 多詞性、M9.4 內建老虎蟹、M9.5 標籤欄位遷移、M9.6 老虎蟹標籤、M9.7 內建仆街、M9.8 普通話、M9.9 cmn 代碼）
+文件版本：v1.11（M0–M3；M9.1 語源、M9.2 語氣助詞、M9.3 多詞性、M9.4 內建老虎蟹、M9.5 標籤欄位遷移、M9.6 老虎蟹標籤、M9.7 內建仆街、M9.8 普通話、M9.9 cmn 代碼、v0.9.10 單一語言匯出）
 最後更新：2027-01-02
 
 本文件定義 LinguaVault v1.0 的資料結構、欄位模板、唯一鍵與正規化規則。實作型別位於 `src/models/types.ts`，內建語言清單位於 `src/data/languages.ts`。
@@ -206,7 +206,7 @@ grammarKey = languageId + '|' + normalize(title) + '|' + normalize(structure)
 {
   "schemaVersion": "1.0",
   "exportedAt": "2027-01-02T03:01:36.000Z",
-  "appVersion": "0.9.9",
+  "appVersion": "0.9.10",
   "languages": [],
   "fieldTemplates": [],
   "entries": [],

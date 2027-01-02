@@ -1,6 +1,6 @@
 # LinguaVault 匯出／匯入規格（IMPORT_EXPORT）
 
-文件版本：v1.5（M8 已實作；M9.1 語源欄位、M9.4 內建老虎蟹、M9.7 內建仆街、M9.8 普通話、M9.9 cmn 代碼）
+文件版本：v1.6（M8 已實作；M9.1 語源欄位、M9.4 內建老虎蟹、M9.7 內建仆街、M9.8 普通話、M9.9 cmn 代碼、v0.9.10 單一語言匯出）
 最後更新：2027-01-02
 
 ## 1. 匯出
@@ -13,6 +13,14 @@
 - 匯出由 Settings → 備份與還原的「匯出 JSON」按鈕觸發，使用瀏覽器下載。
 
 > Dashboard 的「超過 N 天未匯出」提醒尚未實作，留待後續版本；目前由 Settings 顯示上次匯出時間。
+
+### 1.1 單一語言匯出
+
+- 語言資料庫頁：`匯出詞條 JSON`，匯出目前語言的全部詞條、該語言的 `languages` 與 `fieldTemplates`。
+- 語法頁：`匯出語法 JSON`，匯出目前語言篩選的語法點；選「全部語言」時匯出全部語法，並包含相關語言與模板。
+- 兩者皆為 `ExportBundle` 子集（`entries` 或 `grammars` 其中之一為空），可直接匯入；`favorites`、`concepts`、`tags` 為空。
+- 檔名格式：`linguavault-<languageId>-entries-YYYY-MM-DD.json`、`linguavault-<languageId|all>-grammar-YYYY-MM-DD.json`。
+- 單一語言匯出不會更新 `settings.lastExportAt`。
 
 ## 2. 匯入流程
 
