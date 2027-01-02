@@ -206,7 +206,7 @@ grammarKey = languageId + '|' + normalize(title) + '|' + normalize(structure)
 {
   "schemaVersion": "1.0",
   "exportedAt": "2027-01-02T03:01:36.000Z",
-  "appVersion": "0.9.10",
+  "appVersion": "0.9.11",
   "languages": [],
   "fieldTemplates": [],
   "entries": [],

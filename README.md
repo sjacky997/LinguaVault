@@ -5,7 +5,7 @@ Local-first multilingual dictionary, vocabulary vault, and grammar notebook.
 
 所有資料存放在瀏覽器的 IndexedDB，不需要帳號、後端或雲端服務；可離線使用，並以 JSON 匯出／匯入備份。
 
-> 目前版本為 **v0.9.10（M0–M9）**：資料模型、專案骨架、路由、主題、IndexedDB 資料層、詞條管理、跨欄位搜尋、收藏管理、語法筆記、Dashboard 視覺化、備份匯入、PWA 離線快取與效能／可訪問性調整已完成；M9.1 加入詞條語源欄位，M9.2 加入「語氣助詞」詞性，M9.3 支援多詞性，M9.4 加入內建多詞性範例「老虎蟹」，M9.5 修正舊安裝缺少標籤欄位，M9.6 為「老虎蟹」加入標籤，M9.7 加入內建粗口範例「仆街」，M9.8 加入普通話語言與拼音欄位，M9.9 將普通話代碼修正為 cmn，v0.9.10 加入單一語言詞條／語法匯出；M10 進行最終測試、文件與 v1.0 發佈準備。
+> 目前版本為 **v0.9.11（M0–M9）**：資料模型、專案骨架、路由、主題、IndexedDB 資料層、詞條管理、跨欄位搜尋、收藏管理、語法筆記、Dashboard 視覺化、備份匯入、PWA 離線快取與效能／可訪問性調整已完成；M9.1 加入詞條語源欄位，M9.2 加入「語氣助詞」詞性，M9.3 支援多詞性，M9.4 加入內建多詞性範例「老虎蟹」，M9.5 修正舊安裝缺少標籤欄位，M9.6 為「老虎蟹」加入標籤，M9.7 加入內建粗口範例「仆街」，M9.8 加入普通話語言與拼音欄位，M9.9 將普通話代碼修正為 cmn，v0.9.10 加入單一語言詞條／語法匯出，v0.9.11 加入單一語言詞條匯入；M10 進行最終測試、文件與 v1.0 發佈準備。
 
 ## 預覽
 
@@ -118,7 +118,7 @@ npm run typecheck  # 只做型別檢查
 - 詞條與語法點各以 `entryKey`／`grammarKey` 作 unique index 去重，重複寫入會拋出 `DuplicateRecordError`。
 - 存取 API 位於 `src/db/`：`listLanguages`、`createEntry`、`updateEntry`、`deleteEntry`、`createGrammar`、`addFavorite`、`getSettings`、`getDataStats` 等；刪除詞條會同步移除收藏與概念參照。
 - Dashboard 與 Settings 已接上資料層；主題選擇會同步寫入 `settings.theme`。
-- `npm test` 目前有 99 個單元測試，涵蓋 seed、CRUD、unique index、去重、正規化、表單映射、搜尋索引、收藏分組、語法分組、Dashboard 聚合、欄位模板遷移與匯入匯出。
+- `npm test` 目前有 100 個單元測試，涵蓋 seed、CRUD、unique index、去重、正規化、表單映射、搜尋索引、收藏分組、語法分組、Dashboard 聚合、欄位模板遷移與匯入匯出。
 
 ## 詞條管理（M3）
 
@@ -192,18 +192,22 @@ npm run typecheck  # 只做型別檢查
 
 - 以 `vite-plugin-pwa` 產生 manifest 與 Service Worker；manifest 包含 192／512 圖示、maskable 圖示、apple-touch-icon 與搜尋／語言資料庫快捷方式。
 - 使用 Workbox precache 快取應用外殼、路由 chunk、圖示與 `public/data/*.json`；離線重新整理與切換路由仍可使用。Service Worker 採 `autoUpdate`。
-- 非 Dashboard 路由改為動態載入；Chart.js 只在圖表畫布掛載時才下載。主入口 JS 由 M8 的約 336 kB 降至約 75 kB（gzip 109 kB → 26 kB）。
+- 非 Dashboard 路由改為動態載入；Chart.js 只在圖表畫布掛載時才下載。主入口 JS 由 M8 的約 336 kB 降至約 81 kB（gzip 109 kB → 約 28 kB）。
 - 可訪問性：skip link、焦點樣式、語言分頁方向鍵、原生對話框焦點管理、圖表資料表替代內容、匯入檔案 input 標籤與狀態訊息 ARIA。
 - 對比度：調整淺色／深色主題的 `--text-faint`，並將淺色 danger 色加深；axe-core 在淺色與深色主題的 7 個主要頁面皆為 0 violations。
 - RTL：語言內容（詞彙、讀音值、例句、語法、概念連結）套用 `dir`；應用程式 UI 維持 LTR，讀音輸入也套用語言方向。
 - 詳細規格與驗證方式見 [品質規格](docs/QUALITY.md)。
 
-## 單一語言匯出（v0.9.10）
+## 單一語言匯出與匯入（v0.9.11）
 
 - 語言資料庫頁的「匯出詞條 JSON」會匯出目前語言的全部詞條、該語言的欄位模板與語言資料；檔名為 `linguavault-<languageId>-entries-YYYY-MM-DD.json`。
 - 語法頁的「匯出語法 JSON」會匯出目前語言篩選的語法點；選「全部語言」時匯出全部語法。檔名為 `linguavault-<languageId|all>-grammar-YYYY-MM-DD.json`。
 - 兩者都是完整 `ExportBundle` 的子集格式，可直接透過 Settings 的匯入功能匯入；只包含該語言相關資料，其他 store 為空。
 - 單一語言匯出不會更新 Settings 的「上次匯出」時間；該時間仍代表完整備份。
+- 語言資料庫頁的「匯入詞條 JSON」可選擇先前匯出的詞條檔，或包含該語言的完整備份；匯入前會顯示預覽並可選擇跳過重複、覆蓋重複或僅新增不覆蓋。
+- 單一語言匯入只會匯入目前語言的詞條，其他語言不變；語法、收藏、概念、標籤與設定不會被匯入。
+
+![匯入語言詞條](docs/screenshots/language-import.png)
 
 ## 技術選型
 

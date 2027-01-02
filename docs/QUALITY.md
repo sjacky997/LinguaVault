@@ -1,6 +1,6 @@
 # LinguaVault 品質規格：PWA、效能、可訪問性與 RTL（M9）
 
-文件版本：v1.10（M9 已實作；M9.1 語源、M9.2 語氣助詞、M9.3 多詞性、M9.4 內建老虎蟹、M9.5 標籤欄位遷移、M9.6 老虎蟹標籤、M9.7 內建仆街、M9.8 普通話、M9.9 cmn 代碼、v0.9.10 單一語言匯出）
+文件版本：v1.11（M9 已實作；M9.1 語源、M9.2 語氣助詞、M9.3 多詞性、M9.4 內建老虎蟹、M9.5 標籤欄位遷移、M9.6 老虎蟹標籤、M9.7 內建仆街、M9.8 普通話、M9.9 cmn 代碼、v0.9.10 單一語言匯出、v0.9.11 單一語言匯入）
 最後更新：2027-01-02
 
 ## 1. PWA 與離線快取
@@ -19,7 +19,7 @@
   - 快取 JS、CSS、HTML、SVG、PNG、JSON 與 webmanifest。
   - `public/data/*.json` 會被快取，因此離線啟動時仍可載入語言、模板、內建詞條與概念。
   - `navigateFallback: index.html` 讓離線重新整理仍能載入應用外殼。
-- 建置後 precache 約 32 個檔案、493 KiB。
+- 建置後 precache 約 33 個檔案、498 KiB。
 - 已在 production preview 以瀏覽器實測：第一次載入完成 Service Worker 安裝與控制後，切換為離線、重新整理，Dashboard 統計、Settings 路由與阿拉伯語頁面仍可載入。
 
 ### 1.1 建置與設定位置
@@ -36,13 +36,13 @@
 
 | 產物 | 原始大小 | gzip |
 | --- | ---: | ---: |
-| 主入口 `index-*.js` | 80.80 kB | 27.61 kB |
+| 主入口 `index-*.js` | 80.82 kB | 27.63 kB |
 | Chart.js `chartSetup-*.js` | 186.78 kB | 64.44 kB |
-| Settings 路由 | 24.81 kB | 7.82 kB |
+| Settings 路由（不含共用 chunk） | 11.75 kB | 3.95 kB |
 | CSS | 34.23 kB | 6.62 kB |
 | Search Worker | 3.70 kB | — |
 
-- 相比 M8 主入口約 336 kB（gzip 109 kB），M9 主入口降低約 78%。
+- 相比 M8 主入口約 336 kB（gzip 109 kB），M9 主入口降低約 76%（gzip 約 75%）。
 - 離線 precache 會一次快取全部路由 chunk，換取首次安裝後所有頁面可離線切換。
 - 圖表、PWA 與路由都只在需要時載入，不增加首屏同步工作。
 
@@ -81,7 +81,7 @@
 
 ## 5. 驗證方式
 
-- 單元測試：`npm test`，99 個測試。
+- 單元測試：`npm test`，100 個測試。
 - 建置：`npm run build`（含 PWA 產生 Service Worker 與 manifest）。
 - Production preview 瀏覽器驗證：
   - Service Worker 安裝後可完全離線重新整理與切換路由。
