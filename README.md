@@ -5,7 +5,7 @@ Local-first multilingual dictionary, vocabulary vault, and grammar notebook.
 
 所有資料存放在瀏覽器的 IndexedDB，不需要帳號、後端或雲端服務；可離線使用，並以 JSON 匯出／匯入備份。
 
-> 目前版本為 **v0.9.3（M0–M9）**：資料模型、專案骨架、路由、主題、IndexedDB 資料層、詞條管理、跨欄位搜尋、收藏管理、語法筆記、Dashboard 視覺化、備份匯入、PWA 離線快取與效能／可訪問性調整已完成；M9.1 加入詞條語源欄位，M9.2 加入「語氣助詞」詞性，M9.3 支援多詞性；M10 進行最終測試、文件與 v1.0 發佈準備。
+> 目前版本為 **v0.9.4（M0–M9）**：資料模型、專案骨架、路由、主題、IndexedDB 資料層、詞條管理、跨欄位搜尋、收藏管理、語法筆記、Dashboard 視覺化、備份匯入、PWA 離線快取與效能／可訪問性調整已完成；M9.1 加入詞條語源欄位，M9.2 加入「語氣助詞」詞性，M9.3 支援多詞性，M9.4 加入內建多詞性範例「老虎蟹」；M10 進行最終測試、文件與 v1.0 發佈準備。
 
 ## 預覽
 
@@ -20,6 +20,10 @@ Dashboard（Chart.js 圖表；統計與圖表資料來自 IndexedDB）：
 詞條詳情：完整欄位、收藏與跨語言概念連結：
 
 ![詞條詳情](docs/screenshots/entry-detail.png)
+
+內建多詞性範例「老虎蟹」（名詞＋語氣助詞，含語源與例句）：
+
+![老虎蟹內建詞條](docs/screenshots/tiger-crab.png)
 
 新增詞條表單：詞性可多選（例如名詞＋動詞），欄位依語言模板顯示：
 
@@ -106,11 +110,11 @@ npm run typecheck  # 只做型別檢查
 ## 資料層（M2）
 
 - IndexedDB 資料庫名稱為 `linguavault`（version 1），包含 `languages`、`fieldTemplates`、`entries`、`concepts`、`grammars`、`favorites`、`tags`、`settings` 8 個 stores。
-- 首次啟動會從 `public/data/` 載入 19 種語言、19 個內建「問候」詞條與 1 個跨語言概念「問候」；其後啟動不會覆蓋使用者資料。
+- 首次啟動會從 `public/data/` 載入 19 種語言、20 個內建詞條（19 個語言的「問候」詞條與粵語多詞性範例「老虎蟹」）以及 1 個跨語言概念「問候」；其後啟動不會覆蓋使用者資料。
 - 詞條與語法點各以 `entryKey`／`grammarKey` 作 unique index 去重，重複寫入會拋出 `DuplicateRecordError`。
 - 存取 API 位於 `src/db/`：`listLanguages`、`createEntry`、`updateEntry`、`deleteEntry`、`createGrammar`、`addFavorite`、`getSettings`、`getDataStats` 等；刪除詞條會同步移除收藏與概念參照。
 - Dashboard 與 Settings 已接上資料層；主題選擇會同步寫入 `settings.theme`。
-- `npm test` 目前有 83 個單元測試，涵蓋 seed、CRUD、unique index、去重、正規化、表單映射、搜尋索引、收藏分組、語法分組、Dashboard 聚合、欄位模板遷移與匯入匯出。
+- `npm test` 目前有 86 個單元測試，涵蓋 seed、CRUD、unique index、去重、正規化、表單映射、搜尋索引、收藏分組、語法分組、Dashboard 聚合、欄位模板遷移與匯入匯出。
 
 ## 詞條管理（M3）
 
@@ -173,7 +177,7 @@ npm run typecheck  # 只做型別檢查
 - 三種匯入模式：跳過重複（預設）、覆蓋重複、僅新增不覆蓋；詞條／語法點使用唯一鍵去重，覆蓋時保留本機 id 與 createdAt，並改寫收藏與概念中的詞條參照。
 - 匯入以單一 IndexedDB 交易寫入，失敗時回滾；同一份檔案內的重複項目採首次出現者優先。
 - 清除選項：清除使用者資料（保留內建詞庫與概念）／清除全部資料（詞條、語法、收藏、概念與標籤全部清空）；兩者都會重置上次匯出時間。語言、欄位模板與設定會保留，因此重新載入不會自動重新 seed。
-- 可隨時「恢復內建詞庫」重新寫入內建語言、模板、19 個問候詞條與概念；若與使用者詞條的唯一鍵衝突，會保留使用者詞條並重新對應概念連結。
+- 可隨時「恢復內建詞庫」重新寫入內建語言、模板、20 個內建詞條與概念；若與使用者詞條的唯一鍵衝突，會保留使用者詞條並重新對應概念連結。
 - 詳細規格與模式差異見 [匯出／匯入規格](docs/IMPORT_EXPORT.md)。
 - Dashboard 的「超過 N 天未匯出」提醒尚未實作，留待後續版本。
 

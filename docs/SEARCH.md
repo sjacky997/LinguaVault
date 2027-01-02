@@ -69,7 +69,7 @@ M4 的搜尋完全在前端完成：主執行緒從 IndexedDB 讀取詞條後，
 Worker 回覆：
 
 ```ts
-{ type: 'ready', requestId: 1, documentCount: 19, durationMs: 1.6 }
+{ type: 'ready', requestId: 1, documentCount: 20, durationMs: 1.6 }
 ```
 
 查詢：
