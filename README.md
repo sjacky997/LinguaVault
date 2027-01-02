@@ -5,7 +5,7 @@ Local-first multilingual dictionary, vocabulary vault, and grammar notebook.
 
 所有資料存放在瀏覽器的 IndexedDB，不需要帳號、後端或雲端服務；可離線使用，並以 JSON 匯出／匯入備份。
 
-> 目前版本為 **v0.9.1（M0–M9）**：資料模型、專案骨架、路由、主題、IndexedDB 資料層、詞條管理、跨欄位搜尋、收藏管理、語法筆記、Dashboard 視覺化、備份匯入、PWA 離線快取與效能／可訪問性調整已完成；M9.1 加入詞條語源欄位；M10 進行最終測試、文件與 v1.0 發佈準備。
+> 目前版本為 **v0.9.2（M0–M9）**：資料模型、專案骨架、路由、主題、IndexedDB 資料層、詞條管理、跨欄位搜尋、收藏管理、語法筆記、Dashboard 視覺化、備份匯入、PWA 離線快取與效能／可訪問性調整已完成；M9.1 加入詞條語源欄位，M9.2 加入「語氣助詞」詞性；M10 進行最終測試、文件與 v1.0 發佈準備。
 
 ## 預覽
 
@@ -110,7 +110,7 @@ npm run typecheck  # 只做型別檢查
 - 詞條與語法點各以 `entryKey`／`grammarKey` 作 unique index 去重，重複寫入會拋出 `DuplicateRecordError`。
 - 存取 API 位於 `src/db/`：`listLanguages`、`createEntry`、`updateEntry`、`deleteEntry`、`createGrammar`、`addFavorite`、`getSettings`、`getDataStats` 等；刪除詞條會同步移除收藏與概念參照。
 - Dashboard 與 Settings 已接上資料層；主題選擇會同步寫入 `settings.theme`。
-- `npm test` 目前有 79 個單元測試，涵蓋 seed、CRUD、unique index、去重、正規化、表單映射、搜尋索引、收藏分組、語法分組、Dashboard 聚合、欄位模板遷移與匯入匯出。
+- `npm test` 目前有 81 個單元測試，涵蓋 seed、CRUD、unique index、去重、正規化、表單映射、搜尋索引、收藏分組、語法分組、Dashboard 聚合、欄位模板遷移與匯入匯出。
 
 ## 詞條管理（M3）
 
@@ -118,6 +118,7 @@ npm run typecheck  # 只做型別檢查
 - 每個語言列表可按詞性、類型、標籤篩選，並按新增時間、詞彙或讀音排序。
 - 新增／編輯共用同一對話框，欄位由該語言的欄位模板產生：日語有平假名／語調，粵語有粵拼；RTL 語言的詞彙會自動套用由右至左方向。
 - 所有語言共用「語源」欄位（`etymology`，可選填、多行文字）；內容會顯示在詞條詳情，也能被搜尋索引查到，並包含在匯出／匯入備份中。
+- 詞性選單加入「語氣助詞」，位於「助詞」之後；既有安裝會自動補上選項。
 - 表單驗證：詞彙必填、至少填寫一個意思；重複的詞條唯一鍵會顯示錯誤訊息。
 - 刪除詞條需要二次確認，並同步移除對應收藏與概念參照。
 - 詞條詳情頁顯示完整欄位、例句、詞彙資訊、收藏按鈕與跨語言概念連結。
