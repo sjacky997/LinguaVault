@@ -29,6 +29,8 @@ import {
   TIGER_CRAB_ENTRY_ID,
   TIGER_CRAB_MIGRATION_KEY,
   TIGER_CRAB_TAGS_MIGRATION_KEY,
+  PUK_GAAI_ENTRY_ID,
+  PUK_GAAI_MIGRATION_KEY,
   listConcepts,
   listEntriesByLanguage,
   listFavorites,
@@ -90,7 +92,7 @@ describe('database schema and seeding', () => {
 
     expect(await db.count('languages')).toBe(19);
     expect(await db.count('fieldTemplates')).toBe(19);
-    expect(await db.count('entries')).toBe(20);
+    expect(await db.count('entries')).toBe(21);
     expect(await db.count('concepts')).toBe(1);
     expect(await db.count('grammars')).toBe(0);
     expect(await db.count('favorites')).toBe(0);
@@ -108,7 +110,7 @@ describe('database schema and seeding', () => {
     const stats = await getDataStats();
     expect(stats.languageCount).toBe(19);
     expect(stats.enabledLanguageCount).toBe(19);
-    expect(stats.entryCount).toBe(20);
+    expect(stats.entryCount).toBe(21);
     expect(stats.conceptCount).toBe(1);
   });
 
@@ -126,14 +128,14 @@ describe('database schema and seeding', () => {
       readings: {},
       meanings: { zh: ['持久'] },
     });
-    expect(await countEntries()).toBe(21);
+    expect(await countEntries()).toBe(22);
     expect(loaderCalls).toBe(1);
 
     await closeDatabase();
     await initializeDatabase({ seedLoader: countingLoader });
 
     expect(loaderCalls).toBe(1);
-    expect(await countEntries()).toBe(21);
+    expect(await countEntries()).toBe(22);
     expect(await listEntriesByLanguage('en')).toEqual(
       expect.arrayContaining([expect.objectContaining({ headword: 'persisted' })]),
     );
@@ -158,6 +160,17 @@ describe('database schema and seeding', () => {
     await initializeDatabase({ seedLoader });
 
     expect(await getEntry(TIGER_CRAB_ENTRY_ID)).toBeUndefined();
+  });
+
+  it('adds the 仆街 entry to older installs once', async () => {
+    await init();
+    const db = await getDatabase();
+    await db.delete('entries', PUK_GAAI_ENTRY_ID);
+    await db.delete('settings', PUK_GAAI_MIGRATION_KEY);
+    await closeDatabase();
+    await initializeDatabase({ seedLoader });
+
+    expect(await getEntry(PUK_GAAI_ENTRY_ID)).toBeDefined();
   });
 
   it('adds tags to an existing tiger-crab entry without overwriting user edits', async () => {

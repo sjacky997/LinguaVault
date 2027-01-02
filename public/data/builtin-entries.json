@@ -215,5 +215,37 @@
     ],
     "etymology": "【名詞】由「老虎」與「蟹」組成；字面指外殼有虎紋的蟹。【語氣助詞】取材自粗口中的「老闆」（老婦的陰部）。用法通常是「老虎蟹都…」，即「一定要／不要…」；俗語所謂「幾大都要…」的意思。通常後面會加一些動詞而用。",
     "tags": ["俗語", "口語", "語氣"]
+  },
+  {
+    "id": "builtin-puk-gaai-yue",
+    "languageId": "yue",
+    "headword": "仆街",
+    "readings": { "yueping": "puk gaai" },
+    "tone": "1-1",
+    "meanings": {
+      "zh": [
+        "【動詞】字面指跌倒在街上。",
+        "【名詞】罵人的話，指混蛋、壞人。",
+        "【形容詞】形容糟糕、失敗或令人不滿。",
+        "【感嘆詞】表示憤怒、失望或自責，近似「該死／糟糕」。"
+      ],
+      "en": [
+        "【verb】literally, to fall down on the street.",
+        "【noun】a contemptible person; bastard.",
+        "【adjective】bad, awful, or failed.",
+        "【interjection】an exclamation of anger, frustration, or self-reproach; damn."
+      ]
+    },
+    "pos": "動詞、名詞、形容詞、感嘆詞",
+    "type": "詞",
+    "usage": "粗口，語氣強烈；熟人之間有時用作戲謔，正式場合應避免。",
+    "examples": [
+      { "text": "仆街啦你！", "translation": "你這混蛋！／去死吧！" },
+      { "text": "你個仆街！", "translation": "你這個混蛋！" },
+      { "text": "呢件事好仆街。", "translation": "這件事很糟糕。" },
+      { "text": "今朝仆街，跌爛咗部電話。", "translation": "今天早上跌倒在街上，摔壞了手機。", "source": "字面義" }
+    ],
+    "etymology": "字面為「仆倒在街上」，原指跌死街頭；後來引申為罵人、形容糟糕或感嘆的粗口。",
+    "tags": ["粗口", "罵人", "口語", "語氣"]
   }
 ]

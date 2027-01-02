@@ -13,6 +13,7 @@ import {
   migrateEntryEtymologyField,
   migrateLegacyBuiltinTimestamps,
   migratePosOptions,
+  migratePukGaaiEntry,
   migrateTagsField,
   migrateTigerCrabEntry,
   migrateTigerCrabTags,
@@ -53,6 +54,7 @@ export function initializeDatabase(
       await ensureBuiltinData(db, options.seedLoader);
       await migrateTigerCrabEntry(db, options.seedLoader);
       await migrateTigerCrabTags(db, options.seedLoader);
+      await migratePukGaaiEntry(db, options.seedLoader);
       await migrateEntryEtymologyField(db);
       await migrateTagsField(db);
       await migratePosOptions(db);

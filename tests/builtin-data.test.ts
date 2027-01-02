@@ -28,7 +28,20 @@ describe('built-in JSON files', () => {
   it('contains a greeting entry for every language plus the tiger-crab example', () => {
     const entryLanguages = new Set(seedData.entries.map((entry) => entry.languageId));
     expect(entryLanguages).toEqual(new Set(LANGUAGES.map((language) => language.id)));
-    expect(seedData.entries).toHaveLength(20);
+    expect(seedData.entries).toHaveLength(21);
+  });
+
+  it('includes the 仆街 profanity example with tags', () => {
+    const entry = seedData.entries.find((item) => item.id === 'builtin-puk-gaai-yue');
+    expect(entry).toBeDefined();
+    expect(entry?.headword).toBe('仆街');
+    expect(entry?.pos).toBe('動詞、名詞、形容詞、感嘆詞');
+    expect(entry?.readings).toEqual({ yueping: 'puk gaai' });
+    expect(entry?.tone).toBe('1-1');
+    expect(entry?.tags).toEqual(['粗口', '罵人', '口語', '語氣']);
+    expect(entry?.meanings.zh).toHaveLength(4);
+    expect(entry?.examples).toHaveLength(4);
+    expect(entry?.etymology).toContain('仆倒');
   });
 
   it('uses only readings fields that exist in the language template', () => {
