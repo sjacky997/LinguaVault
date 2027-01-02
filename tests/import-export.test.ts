@@ -37,6 +37,7 @@ import {
   ImportValidationError,
   languageEntriesFileName,
   languageGrammarFileName,
+  scopeEntriesImport,
   parseImportBundle,
   restoreBuiltinDictionary,
 } from '../src/importExport';
@@ -296,6 +297,23 @@ describe('per-language export', () => {
     expect(allBundle.grammars).toHaveLength(2);
     expect(allBundle.languages.map((language) => language.id)).toEqual(['ja', 'yue']);
     expect(allBundle.fieldTemplates.map((template) => template.id)).toEqual(['ja', 'yue']);
+  });
+
+  it('scopes an entries import to the selected language and current settings', async () => {
+    await init();
+    const bundle = await buildExportBundle();
+    const settings = await getSettings();
+    const scoped = scopeEntriesImport(bundle, 'yue', settings);
+
+    expect(scoped.languages.map((language) => language.id)).toEqual(['yue']);
+    expect(scoped.fieldTemplates.map((template) => template.id)).toEqual(['yue']);
+    expect(scoped.entries.every((entry) => entry.languageId === 'yue')).toBe(true);
+    expect(scoped.grammars).toEqual([]);
+    expect(scoped.favorites).toEqual([]);
+    expect(scoped.concepts).toEqual([]);
+    expect(scoped.tags).toEqual([]);
+    expect(scoped.settings).toBe(settings);
+    expect(() => scopeEntriesImport(bundle, 'xx', settings)).toThrow();
   });
 
   it('builds per-language export filenames', () => {

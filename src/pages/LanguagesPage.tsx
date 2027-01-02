@@ -4,6 +4,7 @@ import { useLocation, useParams } from 'wouter';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { EmptyState } from '../components/EmptyState';
 import { EntryFormDialog } from '../components/EntryFormDialog';
+import { ImportEntriesDialog } from '../components/ImportEntriesDialog';
 import { PageHeader } from '../components/PageHeader';
 import {
   deleteEntry,
@@ -77,6 +78,8 @@ export function LanguagesPage() {
   const [exportingEntries, setExportingEntries] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const [exportMessage, setExportMessage] = useState<string | null>(null);
+  const [importDialogOpen, setImportDialogOpen] = useState(false);
+  const [importMessage, setImportMessage] = useState<string | null>(null);
 
   const selectedLanguage =
     languages.find((language) => language.id === params.languageId) ?? languages[0];
@@ -140,6 +143,8 @@ export function LanguagesPage() {
     setFilters(EMPTY_FILTERS);
     setExportError(null);
     setExportMessage(null);
+    setImportMessage(null);
+    setImportDialogOpen(false);
   }, [selectedLanguage?.id]);
 
   async function refreshEntries() {
@@ -149,11 +154,33 @@ export function LanguagesPage() {
     setEntriesLanguageId(selectedLanguage.id);
   }
 
+  async function refreshLanguageData() {
+    const [loadedLanguages, loadedTemplates] = await Promise.all([
+      listLanguages(),
+      listFieldTemplates(),
+    ]);
+    setLanguages(loadedLanguages);
+    setTemplates(new Map(loadedTemplates.map((item) => [item.id, item])));
+    if (!selectedLanguage) return;
+    const items = await listEntriesByLanguage(selectedLanguage.id);
+    setEntries(items);
+    setEntriesLanguageId(selectedLanguage.id);
+  }
+
+  async function handleImported(message: string) {
+    setImportDialogOpen(false);
+    setImportMessage(message);
+    setExportError(null);
+    setExportMessage(null);
+    await refreshLanguageData();
+  }
+
   async function handleExportEntries() {
     if (!selectedLanguage || exportingEntries) return;
     setExportingEntries(true);
     setExportError(null);
     setExportMessage(null);
+    setImportMessage(null);
     try {
       const bundle = await buildLanguageEntriesExport(selectedLanguage.id);
       const fileName = languageEntriesFileName(
@@ -303,6 +330,20 @@ export function LanguagesPage() {
               <button
                 type="button"
                 class="button"
+                onClick={() => {
+                  setImportMessage(null);
+                  setExportError(null);
+                  setExportMessage(null);
+                  setImportDialogOpen(true);
+                }}
+                disabled={!template}
+                title="從 JSON 匯入此語言的詞條"
+              >
+                匯入詞條 JSON
+              </button>
+              <button
+                type="button"
+                class="button"
                 onClick={() => void handleExportEntries()}
                 disabled={
                   isLoading || !template || entriesForSelected.length === 0 || exportingEntries
@@ -330,6 +371,11 @@ export function LanguagesPage() {
           {exportMessage ? (
             <p class="settings-message" role="status">
               {exportMessage}
+            </p>
+          ) : null}
+          {importMessage ? (
+            <p class="settings-message" role="status">
+              {importMessage}
             </p>
           ) : null}
 
@@ -570,6 +616,14 @@ export function LanguagesPage() {
           entry={entryForm.entry}
           onClose={() => setEntryForm(null)}
           onSaved={handleSaved}
+        />
+      ) : null}
+
+      {importDialogOpen && selectedLanguage ? (
+        <ImportEntriesDialog
+          language={selectedLanguage}
+          onClose={() => setImportDialogOpen(false)}
+          onImported={(message) => void handleImported(message)}
         />
       ) : null}
 
