@@ -10,6 +10,12 @@
   flex-wrap: wrap;
 }
 
+.grammar-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .grammar-filter {
   flex: 0 1 220px;
 }

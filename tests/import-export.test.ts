@@ -28,11 +28,15 @@ import {
 import {
   applyImportBundle,
   buildExportBundle,
+  buildLanguageEntriesExport,
+  buildLanguageGrammarExport,
   clearAllData,
   clearUserData,
   exportDataBundle,
   getImportPreview,
   ImportValidationError,
+  languageEntriesFileName,
+  languageGrammarFileName,
   parseImportBundle,
   restoreBuiltinDictionary,
 } from '../src/importExport';
@@ -243,6 +247,67 @@ describe('import', () => {
     expect(() =>
       parseImportBundle(JSON.stringify({ ...bundle, schemaVersion: '9.9' })),
     ).toThrow(ImportValidationError);
+  });
+});
+
+describe('per-language export', () => {
+  it('exports the selected language entries as an importable bundle', async () => {
+    await init();
+    const bundle = await buildLanguageEntriesExport('yue');
+
+    expect(bundle.languages.map((language) => language.id)).toEqual(['yue']);
+    expect(bundle.fieldTemplates.map((template) => template.id)).toEqual(['yue']);
+    expect(bundle.entries.length).toBeGreaterThanOrEqual(3);
+    expect(bundle.entries.every((entry) => entry.languageId === 'yue')).toBe(true);
+    expect(bundle.grammars).toEqual([]);
+    expect(bundle.favorites).toEqual([]);
+    expect(bundle.entries.find((entry) => entry.id === 'builtin-tiger-crab-yue')?.tags).toEqual([
+      '俗語',
+      '口語',
+      '語氣',
+    ]);
+    expect(() => parseImportBundle(JSON.stringify(bundle))).not.toThrow();
+  });
+
+  it('exports grammar for one language or all languages', async () => {
+    await init();
+    await createGrammar({
+      languageId: 'yue',
+      title: '都…啦',
+      structure: 'V + 都 + V + 啦',
+      explanation: '表示某種情況照樣發生。',
+    });
+    await createGrammar({
+      languageId: 'ja',
+      title: 'ている形',
+      structure: 'V + ている',
+      explanation: '表示動作正在進行。',
+    });
+
+    const yueBundle = await buildLanguageGrammarExport('yue');
+    expect(yueBundle.languages.map((language) => language.id)).toEqual(['yue']);
+    expect(yueBundle.fieldTemplates.map((template) => template.id)).toEqual(['yue']);
+    expect(yueBundle.grammars).toHaveLength(1);
+    expect(yueBundle.grammars[0]?.languageId).toBe('yue');
+    expect(yueBundle.entries).toEqual([]);
+    expect(() => parseImportBundle(JSON.stringify(yueBundle))).not.toThrow();
+
+    const allBundle = await buildLanguageGrammarExport(null);
+    expect(allBundle.grammars).toHaveLength(2);
+    expect(allBundle.languages.map((language) => language.id)).toEqual(['ja', 'yue']);
+    expect(allBundle.fieldTemplates.map((template) => template.id)).toEqual(['ja', 'yue']);
+  });
+
+  it('builds per-language export filenames', () => {
+    expect(languageEntriesFileName('yue', new Date(2027, 0, 2))).toBe(
+      'linguavault-yue-entries-2027-01-02.json',
+    );
+    expect(languageGrammarFileName('yue', new Date(2027, 0, 2))).toBe(
+      'linguavault-yue-grammar-2027-01-02.json',
+    );
+    expect(languageGrammarFileName(null, new Date(2027, 0, 2))).toBe(
+      'linguavault-all-grammar-2027-01-02.json',
+    );
   });
 });
 

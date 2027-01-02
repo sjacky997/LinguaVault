@@ -9,6 +9,11 @@ import {
   listGrammars,
   listLanguages,
 } from '../db';
+import {
+  buildLanguageGrammarExport,
+  downloadJsonFile,
+  languageGrammarFileName,
+} from '../importExport/exportData';
 import { formatDateTime } from '../lib/format';
 import { groupGrammars } from '../lib/grammarGroups';
 import type { Grammar, Language } from '../models/types';
@@ -23,6 +28,9 @@ export function GrammarPage() {
   const [pendingDelete, setPendingDelete] = useState<Grammar | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [exportingGrammar, setExportingGrammar] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const [exportMessage, setExportMessage] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -50,6 +58,31 @@ export function GrammarPage() {
 
   async function refreshGrammars() {
     setGrammars(await listGrammars());
+  }
+
+  useEffect(() => {
+    setExportError(null);
+    setExportMessage(null);
+  }, [languageFilter]);
+
+  async function handleExportGrammar() {
+    if (exportingGrammar) return;
+    setExportingGrammar(true);
+    setExportError(null);
+    setExportMessage(null);
+    try {
+      const languageId = languageFilter === 'all' ? null : languageFilter;
+      const bundle = await buildLanguageGrammarExport(languageId);
+      const fileName = languageGrammarFileName(languageId, new Date(bundle.exportedAt));
+      downloadJsonFile(fileName, bundle);
+      setExportMessage(`已匯出 ${fileName}（${bundle.grammars.length} 個語法點）。`);
+    } catch (cause) {
+      setExportError(
+        cause instanceof Error ? cause.message : '語法匯出失敗，請再試一次。',
+      );
+    } finally {
+      setExportingGrammar(false);
+    }
   }
 
   async function handleSaved(saved: Grammar) {
@@ -116,14 +149,39 @@ export function GrammarPage() {
               ))}
             </select>
           </label>
-          <button
-            type="button"
-            class="button button-primary"
-            onClick={() => setFormState({ grammar: null })}
-          >
-            ＋ 新增語法點
-          </button>
+          <div class="grammar-toolbar-actions">
+            <button
+              type="button"
+              class="button"
+              onClick={() => void handleExportGrammar()}
+              disabled={loading || displayedCount === 0 || exportingGrammar}
+              title={
+                languageFilter === 'all'
+                  ? '匯出全部語言的語法點'
+                  : '匯出此語言全部語法點'
+              }
+            >
+              {exportingGrammar ? '匯出中…' : '匯出語法 JSON'}
+            </button>
+            <button
+              type="button"
+              class="button button-primary"
+              onClick={() => setFormState({ grammar: null })}
+            >
+              ＋ 新增語法點
+            </button>
+          </div>
         </div>
+        {exportError ? (
+          <p class="inline-alert" role="alert">
+            語法匯出失敗：{exportError}
+          </p>
+        ) : null}
+        {exportMessage ? (
+          <p class="settings-message" role="status">
+            {exportMessage}
+          </p>
+        ) : null}
       </section>
 
       {loading ? (

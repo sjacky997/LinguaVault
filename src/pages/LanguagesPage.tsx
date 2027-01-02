@@ -14,6 +14,11 @@ import {
 } from '../db';
 import { formatDateTime } from '../lib/format';
 import { formatReadingLine, primaryMeaning, readingDisplays } from '../lib/entryDisplay';
+import {
+  buildLanguageEntriesExport,
+  downloadJsonFile,
+  languageEntriesFileName,
+} from '../importExport/exportData';
 import { parsePositions } from '../lib/pos';
 import type { Entry, FieldTemplate, Language } from '../models/types';
 
@@ -69,6 +74,9 @@ export function LanguagesPage() {
   const [pendingDelete, setPendingDelete] = useState<Entry | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [exportingEntries, setExportingEntries] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const [exportMessage, setExportMessage] = useState<string | null>(null);
 
   const selectedLanguage =
     languages.find((language) => language.id === params.languageId) ?? languages[0];
@@ -130,6 +138,8 @@ export function LanguagesPage() {
 
   useEffect(() => {
     setFilters(EMPTY_FILTERS);
+    setExportError(null);
+    setExportMessage(null);
   }, [selectedLanguage?.id]);
 
   async function refreshEntries() {
@@ -137,6 +147,26 @@ export function LanguagesPage() {
     const items = await listEntriesByLanguage(selectedLanguage.id);
     setEntries(items);
     setEntriesLanguageId(selectedLanguage.id);
+  }
+
+  async function handleExportEntries() {
+    if (!selectedLanguage || exportingEntries) return;
+    setExportingEntries(true);
+    setExportError(null);
+    setExportMessage(null);
+    try {
+      const bundle = await buildLanguageEntriesExport(selectedLanguage.id);
+      const fileName = languageEntriesFileName(
+        selectedLanguage.id,
+        new Date(bundle.exportedAt),
+      );
+      downloadJsonFile(fileName, bundle);
+      setExportMessage(`已匯出 ${fileName}（${bundle.entries.length} 個詞條）。`);
+    } catch (cause) {
+      setExportError(cause instanceof Error ? cause.message : '詞條匯出失敗，請再試一次。');
+    } finally {
+      setExportingEntries(false);
+    }
   }
 
   async function handleSaved(saved: Entry) {
@@ -272,6 +302,17 @@ export function LanguagesPage() {
               </div>
               <button
                 type="button"
+                class="button"
+                onClick={() => void handleExportEntries()}
+                disabled={
+                  isLoading || !template || entriesForSelected.length === 0 || exportingEntries
+                }
+                title="匯出此語言全部詞條（不受目前篩選影響）"
+              >
+                {exportingEntries ? '匯出中…' : '匯出詞條 JSON'}
+              </button>
+              <button
+                type="button"
                 class="button button-primary"
                 onClick={() => setEntryForm({ entry: null })}
                 disabled={!template}
@@ -280,6 +321,17 @@ export function LanguagesPage() {
               </button>
             </div>
           </header>
+
+          {exportError ? (
+            <p class="inline-alert" role="alert">
+              詞條匯出失敗：{exportError}
+            </p>
+          ) : null}
+          {exportMessage ? (
+            <p class="settings-message" role="status">
+              {exportMessage}
+            </p>
+          ) : null}
 
           {template ? (
             <details class="template-details">
