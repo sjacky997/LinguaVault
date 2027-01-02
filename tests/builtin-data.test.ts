@@ -28,7 +28,15 @@ describe('built-in JSON files', () => {
   it('contains a greeting entry for every language plus the tiger-crab example', () => {
     const entryLanguages = new Set(seedData.entries.map((entry) => entry.languageId));
     expect(entryLanguages).toEqual(new Set(LANGUAGES.map((language) => language.id)));
-    expect(seedData.entries).toHaveLength(21);
+    expect(seedData.entries).toHaveLength(22);
+  });
+
+  it('includes the Mandarin greeting with pinyin and tone', () => {
+    const entry = seedData.entries.find((item) => item.id === 'builtin-greeting-zh');
+    expect(entry).toBeDefined();
+    expect(entry?.languageId).toBe('zh');
+    expect(entry?.readings).toEqual({ pinyin: 'nǐ hǎo' });
+    expect(entry?.tone).toBe('3-3');
   });
 
   it('includes the 仆街 profanity example with tags', () => {
@@ -55,15 +63,15 @@ describe('built-in JSON files', () => {
     }
   });
 
-  it('links the greeting concept to all 19 greeting entries', () => {
+  it('links the greeting concept to all 20 greeting entries', () => {
     const concept = seedData.concepts[0];
     const greetingIds = new Set(
       seedData.entries
         .filter((entry) => entry.id.startsWith('builtin-greeting-'))
         .map((entry) => entry.id),
     );
-    expect(concept?.entryIds).toHaveLength(19);
-    expect(Object.keys(concept?.languageMap ?? {})).toHaveLength(19);
+    expect(concept?.entryIds).toHaveLength(20);
+    expect(Object.keys(concept?.languageMap ?? {})).toHaveLength(20);
     expect(new Set(concept?.entryIds)).toEqual(greetingIds);
   });
 

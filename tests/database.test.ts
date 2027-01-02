@@ -31,6 +31,7 @@ import {
   TIGER_CRAB_TAGS_MIGRATION_KEY,
   PUK_GAAI_ENTRY_ID,
   PUK_GAAI_MIGRATION_KEY,
+  MANDARIN_MIGRATION_KEY,
   listConcepts,
   listEntriesByLanguage,
   listFavorites,
@@ -90,17 +91,17 @@ describe('database schema and seeding', () => {
       ].sort(),
     );
 
-    expect(await db.count('languages')).toBe(19);
-    expect(await db.count('fieldTemplates')).toBe(19);
-    expect(await db.count('entries')).toBe(21);
+    expect(await db.count('languages')).toBe(20);
+    expect(await db.count('fieldTemplates')).toBe(20);
+    expect(await db.count('entries')).toBe(22);
     expect(await db.count('concepts')).toBe(1);
     expect(await db.count('grammars')).toBe(0);
     expect(await db.count('favorites')).toBe(0);
 
     const languages = await listLanguages();
     expect(languages[0]?.id).toBe('yue');
-    expect(languages[18]?.id).toBe('la');
-    expect(await listFieldTemplates()).toHaveLength(19);
+    expect(languages[19]?.id).toBe('la');
+    expect(await listFieldTemplates()).toHaveLength(20);
 
     const settings = await getSettings();
     expect(settings.schemaVersion).toBe('1.0');
@@ -108,9 +109,9 @@ describe('database schema and seeding', () => {
     expect(settings.lastExportAt).toBeNull();
 
     const stats = await getDataStats();
-    expect(stats.languageCount).toBe(19);
-    expect(stats.enabledLanguageCount).toBe(19);
-    expect(stats.entryCount).toBe(21);
+    expect(stats.languageCount).toBe(20);
+    expect(stats.enabledLanguageCount).toBe(20);
+    expect(stats.entryCount).toBe(22);
     expect(stats.conceptCount).toBe(1);
   });
 
@@ -128,14 +129,14 @@ describe('database schema and seeding', () => {
       readings: {},
       meanings: { zh: ['持久'] },
     });
-    expect(await countEntries()).toBe(22);
+    expect(await countEntries()).toBe(23);
     expect(loaderCalls).toBe(1);
 
     await closeDatabase();
     await initializeDatabase({ seedLoader: countingLoader });
 
     expect(loaderCalls).toBe(1);
-    expect(await countEntries()).toBe(22);
+    expect(await countEntries()).toBe(23);
     expect(await listEntriesByLanguage('en')).toEqual(
       expect.arrayContaining([expect.objectContaining({ headword: 'persisted' })]),
     );
@@ -160,6 +161,33 @@ describe('database schema and seeding', () => {
     await initializeDatabase({ seedLoader });
 
     expect(await getEntry(TIGER_CRAB_ENTRY_ID)).toBeUndefined();
+  });
+
+  it('adds the Mandarin language and greeting to older installs', async () => {
+    await init();
+    const db = await getDatabase();
+    await db.delete('languages', 'zh');
+    await db.delete('fieldTemplates', 'zh');
+    await db.delete('entries', 'builtin-greeting-zh');
+    await db.delete('settings', MANDARIN_MIGRATION_KEY);
+    const concept = await db.get('concepts', 'builtin-concept-greeting');
+    if (concept) {
+      const languageMap = { ...concept.languageMap };
+      delete languageMap.zh;
+      await db.put('concepts', {
+        ...concept,
+        entryIds: concept.entryIds.filter((id) => id !== 'builtin-greeting-zh'),
+        languageMap,
+      });
+    }
+    await closeDatabase();
+    const reopened = await initializeDatabase({ seedLoader });
+
+    expect(await reopened.count('languages')).toBe(20);
+    expect(await getEntry('builtin-greeting-zh')).toBeDefined();
+    const restoredConcept = await reopened.get('concepts', 'builtin-concept-greeting');
+    expect(restoredConcept?.entryIds).toContain('builtin-greeting-zh');
+    expect(restoredConcept?.languageMap.zh).toBe('builtin-greeting-zh');
   });
 
   it('adds the 仆街 entry to older installs once', async () => {

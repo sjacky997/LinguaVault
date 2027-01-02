@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { LANGUAGES } from '../src/data/languages';
 import { FIELD_TEMPLATES, FIELD_TEMPLATE_BY_ID, READING_FIELD_KEYS } from '../src/data/fieldTemplates';
+import { meaningLanguageLabel } from '../src/lib/meaningLanguages';
 
 describe('built-in languages', () => {
-  it('contains the 19 planned languages', () => {
-    expect(LANGUAGES).toHaveLength(19);
+  it('contains the 20 languages including Mandarin', () => {
+    expect(LANGUAGES).toHaveLength(20);
     expect(LANGUAGES.map((language) => language.name)).toEqual([
-      '粵語', '客家話', '英語', '日語', '韓語', '西班牙語', '阿拉伯語', '法語', '德語',
+      '粵語', '客家話', '普通話', '英語', '日語', '韓語', '西班牙語', '阿拉伯語', '法語', '德語',
       '俄語', '印地語', '匈牙利語', '泰語', '史瓦希利語', '越南語', '波蘭語', '希臘語',
       '希伯來語', '拉丁語',
     ]);
@@ -53,6 +54,14 @@ describe('field templates', () => {
       expect(pos?.options).toContain('語氣助詞');
       expect(pos?.options?.indexOf('語氣助詞')).toBe((pos?.options?.indexOf('助詞') ?? -1) + 1);
     }
+  });
+
+  it('adds Mandarin pinyin and tone fields', () => {
+    expect(keys('zh')).toEqual(expect.arrayContaining(['pinyin', 'tone']));
+  });
+
+  it('labels zh meanings as 普通話', () => {
+    expect(meaningLanguageLabel('zh')).toBe('普通話');
   });
 
   it('adds Japanese kana and pitch fields', () => {

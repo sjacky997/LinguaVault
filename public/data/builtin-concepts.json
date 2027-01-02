@@ -5,6 +5,7 @@
     "entryIds": [
       "builtin-greeting-yue",
       "builtin-greeting-hak",
+      "builtin-greeting-zh",
       "builtin-greeting-en",
       "builtin-greeting-ja",
       "builtin-greeting-ko",
@@ -26,6 +27,7 @@
     "languageMap": {
       "yue": "builtin-greeting-yue",
       "hak": "builtin-greeting-hak",
+      "zh": "builtin-greeting-zh",
       "en": "builtin-greeting-en",
       "ja": "builtin-greeting-ja",
       "ko": "builtin-greeting-ko",

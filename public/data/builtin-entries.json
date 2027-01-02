@@ -21,6 +21,17 @@
     "usage": "見面時的問候語。"
   },
   {
+    "id": "builtin-greeting-zh",
+    "languageId": "zh",
+    "headword": "你好",
+    "readings": { "pinyin": "nǐ hǎo" },
+    "meanings": { "zh": ["你好（見面問候語）"], "en": ["hello", "hi"] },
+    "pos": "感嘆詞",
+    "type": "短語",
+    "tone": "3-3",
+    "usage": "見面時的問候語。"
+  },
+  {
     "id": "builtin-greeting-en",
     "languageId": "en",
     "headword": "hello",

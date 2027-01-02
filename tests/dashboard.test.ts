@@ -45,18 +45,18 @@ describe('getDashboardData', () => {
     const data = await getDashboardData();
 
     expect(data.stats).toEqual({
-      languageCount: 19,
-      enabledLanguageCount: 19,
-      entryCount: 21,
+      languageCount: 20,
+      enabledLanguageCount: 20,
+      entryCount: 22,
       grammarCount: 0,
       favoriteCount: 0,
     });
-    expect(data.languageStats).toHaveLength(19);
+    expect(data.languageStats).toHaveLength(20);
     expect(data.languageStats[0]?.language.id).toBe('yue');
     expect(data.languageStats[0]?.entryCount).toBe(3);
     expect(data.languageStats[0]?.grammarCount).toBe(0);
     expect(data.posByLanguage.all).toEqual([
-      { pos: '感嘆詞', count: 20 },
+      { pos: '感嘆詞', count: 21 },
       { pos: '名詞', count: 2 },
       { pos: '動詞', count: 1 },
       { pos: '形容詞', count: 1 },
@@ -97,7 +97,7 @@ describe('getDashboardData', () => {
     expect(all.get('名詞')).toBe(3);
     expect(all.get('語氣助詞')).toBe(1);
     expect(all.get('動詞')).toBe(2);
-    expect(all.get('感嘆詞')).toBe(20);
+    expect(all.get('感嘆詞')).toBe(21);
     expect(english.get('名詞')).toBe(1);
     expect(english.get('動詞')).toBe(1);
   });
@@ -124,7 +124,7 @@ describe('getDashboardData', () => {
     });
 
     const data = await getDashboardData();
-    expect(data.stats.entryCount).toBe(22);
+    expect(data.stats.entryCount).toBe(23);
     expect(data.stats.grammarCount).toBe(1);
     expect(data.stats.favoriteCount).toBe(1);
 
@@ -134,7 +134,7 @@ describe('getDashboardData', () => {
     expect(japanese?.grammarCount).toBe(1);
 
     expect(data.posByLanguage.all).toEqual([
-      { pos: '感嘆詞', count: 20 },
+      { pos: '感嘆詞', count: 21 },
       { pos: '名詞', count: 3 },
       { pos: '動詞', count: 1 },
       { pos: '形容詞', count: 1 },

@@ -228,6 +228,124 @@
     ]
   },
   {
+    "id": "zh",
+    "languageId": "zh",
+    "fields": [
+      {
+        "key": "headword",
+        "label": "詞彙",
+        "type": "text",
+        "required": true,
+        "placeholder": "輸入詞彙或字",
+        "order": 1
+      },
+      {
+        "key": "meanings",
+        "label": "意思",
+        "type": "textarea",
+        "required": true,
+        "placeholder": "多語言釋義，每行一項",
+        "order": 2
+      },
+      {
+        "key": "pos",
+        "label": "詞性",
+        "type": "select",
+        "required": false,
+        "order": 3,
+        "options": [
+          "名詞",
+          "動詞",
+          "形容詞",
+          "副詞",
+          "代詞",
+          "數詞",
+          "量詞",
+          "介詞",
+          "連詞",
+          "助詞",
+          "語氣助詞",
+          "感嘆詞",
+          "其他"
+        ]
+      },
+      {
+        "key": "type",
+        "label": "類型",
+        "type": "select",
+        "required": false,
+        "order": 4,
+        "options": [
+          "詞",
+          "短語",
+          "成語",
+          "句子",
+          "字"
+        ]
+      },
+      {
+        "key": "examples",
+        "label": "例子",
+        "type": "list",
+        "required": false,
+        "order": 5
+      },
+      {
+        "key": "synonyms",
+        "label": "同義詞",
+        "type": "tags",
+        "required": false,
+        "order": 6
+      },
+      {
+        "key": "antonyms",
+        "label": "反義詞",
+        "type": "tags",
+        "required": false,
+        "order": 7
+      },
+      {
+        "key": "usage",
+        "label": "用法",
+        "type": "textarea",
+        "required": false,
+        "order": 8
+      },
+      {
+        "key": "pinyin",
+        "label": "拼音",
+        "type": "text",
+        "required": false,
+        "placeholder": "例如 nǐ hǎo",
+        "order": 9
+      },
+      {
+        "key": "tone",
+        "label": "聲調",
+        "type": "text",
+        "required": false,
+        "placeholder": "例如 3-3",
+        "order": 10
+      },
+      {
+        "key": "etymology",
+        "label": "語源",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "可選，例如：源自中古漢語……",
+        "order": 11
+      },
+      {
+        "key": "tags",
+        "label": "標籤",
+        "type": "tags",
+        "required": false,
+        "placeholder": "以逗號分隔，例如：問候, 日常",
+        "order": 99
+      }
+    ]
+  },
+  {
     "id": "en",
     "languageId": "en",
     "fields": [

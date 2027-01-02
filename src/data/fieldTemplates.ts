@@ -29,6 +29,10 @@ const EXTRA_FIELDS: Record<string, FieldDefinition[]> = {
   hak: [
     { key: 'hakkaPinyin', label: '客家拼音', type: 'text', required: false, placeholder: '可選', order: 9 },
   ],
+  zh: [
+    { key: 'pinyin', label: '拼音', type: 'text', required: false, placeholder: '例如 nǐ hǎo', order: 9 },
+    { key: 'tone', label: '聲調', type: 'text', required: false, placeholder: '例如 3-3', order: 10 },
+  ],
   en: [
     { key: 'ipa', label: '音標', type: 'text', required: false, placeholder: '可選', order: 9 },
   ],

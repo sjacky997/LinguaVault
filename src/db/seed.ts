@@ -23,6 +23,8 @@ export const TIGER_CRAB_MIGRATION_KEY = 'migration:builtin-tiger-crab-yue';
 export const TIGER_CRAB_TAGS_MIGRATION_KEY = 'migration:builtin-tiger-crab-tags';
 export const PUK_GAAI_ENTRY_ID = 'builtin-puk-gaai-yue';
 export const PUK_GAAI_MIGRATION_KEY = 'migration:builtin-puk-gaai-yue';
+export const MANDARIN_LANGUAGE_ID = 'zh';
+export const MANDARIN_MIGRATION_KEY = 'migration:builtin-mandarin-zh';
 
 /** Fixed timestamp keeps built-in data deterministic across installs and exports. */
 export const BUILTIN_TIMESTAMP = '2027-01-01T00:00:00.000Z';
@@ -311,6 +313,81 @@ export async function migrateTigerCrabTags(
   }
 
   await db.put('settings', createDefaultSettings(), TIGER_CRAB_TAGS_MIGRATION_KEY);
+  return true;
+}
+
+/**
+ * Adds the Mandarin language, its template and greeting to older installs.
+ */
+export async function migrateMandarinLanguage(
+  db: IDBPDatabase<LinguaVaultDB>,
+  loader: SeedLoader = loadSeedDataFromPublic,
+): Promise<boolean> {
+  const marker = await db.get('settings', MANDARIN_MIGRATION_KEY);
+  if (marker) return false;
+
+  const [language, template, entry, concept] = await Promise.all([
+    db.get('languages', MANDARIN_LANGUAGE_ID),
+    db.get('fieldTemplates', MANDARIN_LANGUAGE_ID),
+    db.get('entries', 'builtin-greeting-zh'),
+    db.get('concepts', 'builtin-concept-greeting'),
+  ]);
+  const conceptHasMandarin =
+    concept?.entryIds.includes('builtin-greeting-zh') === true &&
+    concept.languageMap[MANDARIN_LANGUAGE_ID] === 'builtin-greeting-zh';
+
+  if (!language || !template || !entry || !conceptHasMandarin) {
+    const data = await loader();
+    validateSeedData(data);
+
+    const seedLanguage = data.languages.find((item) => item.id === MANDARIN_LANGUAGE_ID);
+    if (seedLanguage) await db.put('languages', seedLanguage);
+
+    const seedTemplate = data.fieldTemplates.find(
+      (item) => item.id === seedLanguage?.fieldTemplateId,
+    );
+    if (seedTemplate) await db.put('fieldTemplates', seedTemplate);
+
+    const seedEntry = data.entries.find((item) => item.id === 'builtin-greeting-zh');
+    if (seedEntry) {
+      const entries = await db.getAll('entries');
+      const key = buildEntryKey({
+        languageId: seedEntry.languageId,
+        headword: seedEntry.headword,
+        readings: seedEntry.readings ?? {},
+        pos: seedEntry.pos,
+        type: seedEntry.type,
+      });
+      const conflict = entries.find((item) => item.entryKey === key);
+      if (!conflict) {
+        await db.put(
+          'entries',
+          buildEntryRecord(seedEntry, {
+            id: seedEntry.id,
+            source: 'builtin',
+            createdAt: BUILTIN_TIMESTAMP,
+            updatedAt: BUILTIN_TIMESTAMP,
+          }),
+        );
+      }
+    }
+
+    if (concept && seedEntry) {
+      const entryIds = [...concept.entryIds];
+      if (!entryIds.includes(seedEntry.id)) {
+        const hakIndex = entryIds.indexOf('builtin-greeting-hak');
+        if (hakIndex >= 0) entryIds.splice(hakIndex + 1, 0, seedEntry.id);
+        else entryIds.push(seedEntry.id);
+      }
+      await db.put('concepts', {
+        ...concept,
+        entryIds,
+        languageMap: { ...concept.languageMap, [MANDARIN_LANGUAGE_ID]: seedEntry.id },
+      });
+    }
+  }
+
+  await db.put('settings', createDefaultSettings(), MANDARIN_MIGRATION_KEY);
   return true;
 }
 

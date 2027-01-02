@@ -20,13 +20,23 @@
     "color": "#7c3aed"
   },
   {
+    "id": "zh",
+    "name": "普通話",
+    "nativeName": "普通話",
+    "direction": "ltr",
+    "enabled": true,
+    "fieldTemplateId": "zh",
+    "order": 3,
+    "color": "#4d7c0f"
+  },
+  {
     "id": "en",
     "name": "英語",
     "nativeName": "English",
     "direction": "ltr",
     "enabled": true,
     "fieldTemplateId": "en",
-    "order": 3,
+    "order": 4,
     "color": "#059669"
   },
   {
@@ -36,7 +46,7 @@
     "direction": "ltr",
     "enabled": true,
     "fieldTemplateId": "ja",
-    "order": 4,
+    "order": 5,
     "color": "#dc2626"
   },
   {
@@ -46,7 +56,7 @@
     "direction": "ltr",
     "enabled": true,
     "fieldTemplateId": "ko",
-    "order": 5,
+    "order": 6,
     "color": "#4f46e5"
   },
   {
@@ -56,7 +66,7 @@
     "direction": "ltr",
     "enabled": true,
     "fieldTemplateId": "es",
-    "order": 6,
+    "order": 7,
     "color": "#d97706"
   },
   {
@@ -66,7 +76,7 @@
     "direction": "rtl",
     "enabled": true,
     "fieldTemplateId": "ar",
-    "order": 7,
+    "order": 8,
     "color": "#0d9488"
   },
   {
@@ -76,7 +86,7 @@
     "direction": "ltr",
     "enabled": true,
     "fieldTemplateId": "fr",
-    "order": 8,
+    "order": 9,
     "color": "#6d28d9"
   },
   {
@@ -86,7 +96,7 @@
     "direction": "ltr",
     "enabled": true,
     "fieldTemplateId": "de",
-    "order": 9,
+    "order": 10,
     "color": "#b91c1c"
   },
   {
@@ -96,7 +106,7 @@
     "direction": "ltr",
     "enabled": true,
     "fieldTemplateId": "ru",
-    "order": 10,
+    "order": 11,
     "color": "#1d4ed8"
   },
   {
@@ -106,7 +116,7 @@
     "direction": "ltr",
     "enabled": true,
     "fieldTemplateId": "hi",
-    "order": 11,
+    "order": 12,
     "color": "#c2410c"
   },
   {
@@ -116,7 +126,7 @@
     "direction": "ltr",
     "enabled": true,
     "fieldTemplateId": "hu",
-    "order": 12,
+    "order": 13,
     "color": "#15803d"
   },
   {
@@ -126,7 +136,7 @@
     "direction": "ltr",
     "enabled": true,
     "fieldTemplateId": "th",
-    "order": 13,
+    "order": 14,
     "color": "#a21caf"
   },
   {
@@ -136,7 +146,7 @@
     "direction": "ltr",
     "enabled": true,
     "fieldTemplateId": "sw",
-    "order": 14,
+    "order": 15,
     "color": "#0369a1"
   },
   {
@@ -146,7 +156,7 @@
     "direction": "ltr",
     "enabled": true,
     "fieldTemplateId": "vi",
-    "order": 15,
+    "order": 16,
     "color": "#be123c"
   },
   {
@@ -156,7 +166,7 @@
     "direction": "ltr",
     "enabled": true,
     "fieldTemplateId": "pl",
-    "order": 16,
+    "order": 17,
     "color": "#475569"
   },
   {
@@ -166,7 +176,7 @@
     "direction": "ltr",
     "enabled": true,
     "fieldTemplateId": "el",
-    "order": 17,
+    "order": 18,
     "color": "#1e3a8a"
   },
   {
@@ -176,7 +186,7 @@
     "direction": "rtl",
     "enabled": true,
     "fieldTemplateId": "he",
-    "order": 18,
+    "order": 19,
     "color": "#71717a"
   },
   {
@@ -186,7 +196,7 @@
     "direction": "ltr",
     "enabled": true,
     "fieldTemplateId": "la",
-    "order": 19,
+    "order": 20,
     "color": "#78350f"
   }
 ]
