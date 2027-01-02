@@ -5,7 +5,7 @@ Local-first multilingual dictionary, vocabulary vault, and grammar notebook.
 
 所有資料存放在瀏覽器的 IndexedDB，不需要帳號、後端或雲端服務；可離線使用，並以 JSON 匯出／匯入備份。
 
-> 目前版本為 **v0.9.4（M0–M9）**：資料模型、專案骨架、路由、主題、IndexedDB 資料層、詞條管理、跨欄位搜尋、收藏管理、語法筆記、Dashboard 視覺化、備份匯入、PWA 離線快取與效能／可訪問性調整已完成；M9.1 加入詞條語源欄位，M9.2 加入「語氣助詞」詞性，M9.3 支援多詞性，M9.4 加入內建多詞性範例「老虎蟹」；M10 進行最終測試、文件與 v1.0 發佈準備。
+> 目前版本為 **v0.9.5（M0–M9）**：資料模型、專案骨架、路由、主題、IndexedDB 資料層、詞條管理、跨欄位搜尋、收藏管理、語法筆記、Dashboard 視覺化、備份匯入、PWA 離線快取與效能／可訪問性調整已完成；M9.1 加入詞條語源欄位，M9.2 加入「語氣助詞」詞性，M9.3 支援多詞性，M9.4 加入內建多詞性範例「老虎蟹」，M9.5 修正舊安裝缺少標籤欄位；M10 進行最終測試、文件與 v1.0 發佈準備。
 
 ## 預覽
 
@@ -13,7 +13,7 @@ Dashboard（Chart.js 圖表；統計與圖表資料來自 IndexedDB）：
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
-語言資料庫的語言標籤分頁、篩選與排序（淺色主題）：
+語言資料庫的語言標籤分頁、詞性／類型／標籤篩選與排序（淺色主題；圖中正以「粵語」標籤篩選）：
 
 ![語言資料庫（淺色主題）](docs/screenshots/languages.png)
 
@@ -114,7 +114,7 @@ npm run typecheck  # 只做型別檢查
 - 詞條與語法點各以 `entryKey`／`grammarKey` 作 unique index 去重，重複寫入會拋出 `DuplicateRecordError`。
 - 存取 API 位於 `src/db/`：`listLanguages`、`createEntry`、`updateEntry`、`deleteEntry`、`createGrammar`、`addFavorite`、`getSettings`、`getDataStats` 等；刪除詞條會同步移除收藏與概念參照。
 - Dashboard 與 Settings 已接上資料層；主題選擇會同步寫入 `settings.theme`。
-- `npm test` 目前有 86 個單元測試，涵蓋 seed、CRUD、unique index、去重、正規化、表單映射、搜尋索引、收藏分組、語法分組、Dashboard 聚合、欄位模板遷移與匯入匯出。
+- `npm test` 目前有 87 個單元測試，涵蓋 seed、CRUD、unique index、去重、正規化、表單映射、搜尋索引、收藏分組、語法分組、Dashboard 聚合、欄位模板遷移與匯入匯出。
 
 ## 詞條管理（M3）
 
@@ -125,6 +125,7 @@ npm run typecheck  # 只做型別檢查
 - 詞性改為可多選，例如一個詞可以同時是「名詞」與「動詞」，儲存為「名詞、動詞」；列表、詳情、收藏與搜尋結果會以多個詞性標籤顯示。
 - 詞性選項包含「語氣助詞」，位於「助詞」之後；既有安裝會自動補上選項。
 - 詞性篩選與 Dashboard 的詞性分佈會把多詞性詞條分別計入每個詞性。
+- 標籤在詞條表單的「標籤」欄位以逗號輸入；儲存後會顯示在詞條卡片與該語言的「標籤」篩選器。標籤篩選只會列出目前語言詞條已使用的標籤；舊安裝的欄位模板若缺少標籤欄位，會在啟動時自動補上。
 - 表單驗證：詞彙必填、至少填寫一個意思；重複的詞條唯一鍵會顯示錯誤訊息。
 - 刪除詞條需要二次確認，並同步移除對應收藏與概念參照。
 - 詞條詳情頁顯示完整欄位、例句、詞彙資訊、收藏按鈕與跨語言概念連結。

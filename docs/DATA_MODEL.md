@@ -1,6 +1,6 @@
 # LinguaVault 資料模型（DATA_MODEL）
 
-文件版本：v1.5（M0–M3；M9.1 語源、M9.2 語氣助詞、M9.3 多詞性、M9.4 內建老虎蟹）
+文件版本：v1.6（M0–M3；M9.1 語源、M9.2 語氣助詞、M9.3 多詞性、M9.4 內建老虎蟹、M9.5 標籤欄位遷移）
 最後更新：2027-01-02
 
 本文件定義 LinguaVault v1.0 的資料結構、欄位模板、唯一鍵與正規化規則。實作型別位於 `src/models/types.ts`，內建語言清單位於 `src/data/languages.ts`。
@@ -55,7 +55,7 @@
 
 ### 3.2 通用核心欄位
 
-`headword`（詞彙）、`meanings`（意思）、`pos`（詞性）、`type`（類型）、`examples`（例子）、`synonyms`（同義詞）、`antonyms`（反義詞）、`usage`（用法）。所有語言另有可選的共用欄位 `etymology`（語源）與 `tags`（標籤）。
+`headword`（詞彙）、`meanings`（意思）、`pos`（詞性）、`type`（類型）、`examples`（例子）、`synonyms`（同義詞）、`antonyms`（反義詞）、`usage`（用法）。所有語言另有可選的共用欄位 `etymology`（語源）與 `tags`（標籤）。（舊安裝若缺少這兩個欄位，會在啟動時自動補上。）
 
 ### 3.3 語言特定欄位
 
@@ -205,7 +205,7 @@ grammarKey = languageId + '|' + normalize(title) + '|' + normalize(structure)
 {
   "schemaVersion": "1.0",
   "exportedAt": "2027-01-02T03:01:36.000Z",
-  "appVersion": "0.9.4",
+  "appVersion": "0.9.5",
   "languages": [],
   "fieldTemplates": [],
   "entries": [],

@@ -1,6 +1,6 @@
 # LinguaVault 品質規格：PWA、效能、可訪問性與 RTL（M9）
 
-文件版本：v1.4（M9 已實作；M9.1 語源、M9.2 語氣助詞、M9.3 多詞性、M9.4 內建老虎蟹）
+文件版本：v1.5（M9 已實作；M9.1 語源、M9.2 語氣助詞、M9.3 多詞性、M9.4 內建老虎蟹、M9.5 標籤欄位遷移）
 最後更新：2027-01-02
 
 ## 1. PWA 與離線快取
@@ -36,7 +36,7 @@
 
 | 產物 | 原始大小 | gzip |
 | --- | ---: | ---: |
-| 主入口 `index-*.js` | 77.12 kB | 26.84 kB |
+| 主入口 `index-*.js` | 77.37 kB | 26.89 kB |
 | Chart.js `chartSetup-*.js` | 186.78 kB | 64.44 kB |
 | Settings 路由 | 25.89 kB | 8.05 kB |
 | CSS | 34.17 kB | 6.62 kB |
@@ -81,7 +81,7 @@
 
 ## 5. 驗證方式
 
-- 單元測試：`npm test`，86 個測試。
+- 單元測試：`npm test`，87 個測試。
 - 建置：`npm run build`（含 PWA 產生 Service Worker 與 manifest）。
 - Production preview 瀏覽器驗證：
   - Service Worker 安裝後可完全離線重新整理與切換路由。
