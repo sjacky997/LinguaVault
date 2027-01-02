@@ -1,6 +1,6 @@
 # LinguaVault 資料模型（DATA_MODEL）
 
-文件版本：v1.9（M0–M3；M9.1 語源、M9.2 語氣助詞、M9.3 多詞性、M9.4 內建老虎蟹、M9.5 標籤欄位遷移、M9.6 老虎蟹標籤、M9.7 內建仆街、M9.8 普通話）
+文件版本：v1.10（M0–M3；M9.1 語源、M9.2 語氣助詞、M9.3 多詞性、M9.4 內建老虎蟹、M9.5 標籤欄位遷移、M9.6 老虎蟹標籤、M9.7 內建仆街、M9.8 普通話、M9.9 cmn 代碼）
 最後更新：2027-01-02
 
 本文件定義 LinguaVault v1.0 的資料結構、欄位模板、唯一鍵與正規化規則。實作型別位於 `src/models/types.ts`，內建語言清單位於 `src/data/languages.ts`。
@@ -64,7 +64,7 @@
 | 日語 `ja` | 平假名 `kana`、語調 `pitch` |
 | 粵語 `yue` | 粵拼 `yueping`、聲調 `tone` |
 | 客家話 `hak` | 客家拼音 `hakkaPinyin`（可選） |
-| 普通話 `zh` | 拼音 `pinyin`、聲調 `tone` |
+| 普通話 `cmn` | 拼音 `pinyin`、聲調 `tone` |
 | 阿拉伯語 `ar` | RTL、變音符號 `diacritics`（可選） |
 | 希伯來語 `he` | RTL、變音符號 `niqqud`（可選） |
 | 英語 `en` | 音標 `ipa`（可選） |
@@ -84,7 +84,7 @@
 | `headwordNormalized` | string | 是 | 衍生欄位：`normalize(headword)`，供排序與查詢 |
 | `entryKey` | string | 是 | 衍生欄位：唯一鍵，見 §4.2；資料庫以此建立 unique index |
 | `readings` | `Record<string, string>` | 是 | 讀音，如 `{ kana: "…", yueping: "…", romaja: "…" }` |
-| `meanings` | `Record<string, string[]>` | 是 | 多語言釋義，如 `{ zh: ["…"], en: ["…"] }` |
+| `meanings` | `Record<string, string[]>` | 是 | 多語言釋義，如 `{ cmn: ["…"], en: ["…"] }`；舊版 `zh` 會遷移為 `cmn` |
 | `pos` | string | 否 | 詞性，可多個並以「、」分隔，如「名詞、動詞」；可為自訂字串 |
 | `type` | string | 否 | 類型，如「詞」「短語」「成語」「句子」「字」 |
 | `tone` | string | 否 | 語調／聲調 |
@@ -206,7 +206,7 @@ grammarKey = languageId + '|' + normalize(title) + '|' + normalize(structure)
 {
   "schemaVersion": "1.0",
   "exportedAt": "2027-01-02T03:01:36.000Z",
-  "appVersion": "0.9.8",
+  "appVersion": "0.9.9",
   "languages": [],
   "fieldTemplates": [],
   "entries": [],
@@ -228,7 +228,7 @@ grammarKey = languageId + '|' + normalize(title) + '|' + normalize(structure)
 | --- | --- | --- | --- | --- | --- |
 | 1 | `yue` | 粵語 | 粵語 | ltr | 是 |
 | 2 | `hak` | 客家話 | 客家話 | ltr | 是 |
-| 3 | `zh` | 普通話 | 普通話 | ltr | 是 |
+| 3 | `cmn` | 普通話 | 普通話 | ltr | 是 |
 | 4 | `en` | 英語 | English | ltr | 是 |
 | 5 | `ja` | 日語 | 日本語 | ltr | 是 |
 | 6 | `ko` | 韓語 | 한국어 | ltr | 是 |
