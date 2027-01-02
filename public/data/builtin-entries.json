@@ -4,7 +4,7 @@
     "languageId": "yue",
     "headword": "你好",
     "readings": { "yueping": "nei5 hou2" },
-    "meanings": { "zh": ["你好（見面問候語）"], "en": ["hello", "hi"] },
+    "meanings": { "cmn": ["你好（見面問候語）"], "en": ["hello", "hi"] },
     "pos": "感嘆詞",
     "type": "短語",
     "tone": "5-2",
@@ -15,17 +15,17 @@
     "languageId": "hak",
     "headword": "你好",
     "readings": { "hakkaPinyin": "ngi ho" },
-    "meanings": { "zh": ["你好（見面問候語）"], "en": ["hello", "hi"] },
+    "meanings": { "cmn": ["你好（見面問候語）"], "en": ["hello", "hi"] },
     "pos": "感嘆詞",
     "type": "短語",
     "usage": "見面時的問候語。"
   },
   {
     "id": "builtin-greeting-zh",
-    "languageId": "zh",
+    "languageId": "cmn",
     "headword": "你好",
     "readings": { "pinyin": "nǐ hǎo" },
-    "meanings": { "zh": ["你好（見面問候語）"], "en": ["hello", "hi"] },
+    "meanings": { "cmn": ["你好（見面問候語）"], "en": ["hello", "hi"] },
     "pos": "感嘆詞",
     "type": "短語",
     "tone": "3-3",
@@ -36,7 +36,7 @@
     "languageId": "en",
     "headword": "hello",
     "readings": { "ipa": "həˈloʊ" },
-    "meanings": { "zh": ["你好；嗨"], "en": ["hello", "hi"] },
+    "meanings": { "cmn": ["你好；嗨"], "en": ["hello", "hi"] },
     "pos": "感嘆詞",
     "type": "詞",
     "usage": "最常見的英語問候語。"
@@ -46,7 +46,7 @@
     "languageId": "ja",
     "headword": "こんにちは",
     "readings": { "kana": "こんにちは" },
-    "meanings": { "zh": ["你好；您好"], "en": ["hello", "hi"] },
+    "meanings": { "cmn": ["你好；您好"], "en": ["hello", "hi"] },
     "pos": "感嘆詞",
     "type": "短語",
     "usage": "日間見面時的標準問候語，較正式。"
@@ -56,7 +56,7 @@
     "languageId": "ko",
     "headword": "안녕하세요",
     "readings": { "romaja": "annyeonghaseyo" },
-    "meanings": { "zh": ["你好（敬語）"], "en": ["hello"] },
+    "meanings": { "cmn": ["你好（敬語）"], "en": ["hello"] },
     "pos": "感嘆詞",
     "type": "短語",
     "usage": "韓語中最常見的敬語問候。"
@@ -66,7 +66,7 @@
     "languageId": "es",
     "headword": "hola",
     "readings": {},
-    "meanings": { "zh": ["你好；嗨"], "en": ["hello", "hi"] },
+    "meanings": { "cmn": ["你好；嗨"], "en": ["hello", "hi"] },
     "pos": "感嘆詞",
     "type": "詞",
     "usage": "西班牙語中最通用的問候語。"
@@ -76,7 +76,7 @@
     "languageId": "ar",
     "headword": "مرحبا",
     "readings": { "diacritics": "مَرْحَبًا" },
-    "meanings": { "zh": ["你好；歡迎"], "en": ["hello", "welcome"] },
+    "meanings": { "cmn": ["你好；歡迎"], "en": ["hello", "welcome"] },
     "pos": "感嘆詞",
     "type": "詞",
     "usage": "常見的問候語，也可用來表示歡迎。"
@@ -86,7 +86,7 @@
     "languageId": "fr",
     "headword": "bonjour",
     "readings": {},
-    "meanings": { "zh": ["你好；早安"], "en": ["hello", "good morning"] },
+    "meanings": { "cmn": ["你好；早安"], "en": ["hello", "good morning"] },
     "pos": "感嘆詞",
     "type": "詞",
     "usage": "日間見面時使用，帶有尊敬意味。"
@@ -96,7 +96,7 @@
     "languageId": "de",
     "headword": "hallo",
     "readings": {},
-    "meanings": { "zh": ["你好；嗨"], "en": ["hello", "hi"] },
+    "meanings": { "cmn": ["你好；嗨"], "en": ["hello", "hi"] },
     "pos": "感嘆詞",
     "type": "詞",
     "usage": "德語中最常見的問候語。"
@@ -106,7 +106,7 @@
     "languageId": "ru",
     "headword": "привет",
     "readings": { "romanization": "privet" },
-    "meanings": { "zh": ["你好（非正式）"], "en": ["hello", "hi"] },
+    "meanings": { "cmn": ["你好（非正式）"], "en": ["hello", "hi"] },
     "pos": "感嘆詞",
     "type": "詞",
     "usage": "用於朋友或熟人之間的非正式問候。"
@@ -116,7 +116,7 @@
     "languageId": "hi",
     "headword": "नमस्ते",
     "readings": { "romanization": "namaste" },
-    "meanings": { "zh": ["你好；合十問候"], "en": ["hello", "greetings"] },
+    "meanings": { "cmn": ["你好；合十問候"], "en": ["hello", "greetings"] },
     "pos": "感嘆詞",
     "type": "詞",
     "usage": "雙手合十的傳統問候語，也常用於道別。"
@@ -126,7 +126,7 @@
     "languageId": "hu",
     "headword": "szia",
     "readings": {},
-    "meanings": { "zh": ["你好；嗨"], "en": ["hello", "hi"] },
+    "meanings": { "cmn": ["你好；嗨"], "en": ["hello", "hi"] },
     "pos": "感嘆詞",
     "type": "詞",
     "usage": "匈牙利語中較非正式的問候語。"
@@ -136,7 +136,7 @@
     "languageId": "th",
     "headword": "สวัสดี",
     "readings": { "romanization": "sawatdi" },
-    "meanings": { "zh": ["你好"], "en": ["hello", "greetings"] },
+    "meanings": { "cmn": ["你好"], "en": ["hello", "greetings"] },
     "pos": "感嘆詞",
     "type": "詞",
     "usage": "泰語的標準問候語，常配合合十禮使用。"
@@ -146,7 +146,7 @@
     "languageId": "sw",
     "headword": "habari",
     "readings": {},
-    "meanings": { "zh": ["你好；近況可好"], "en": ["hello", "how are you"] },
+    "meanings": { "cmn": ["你好；近況可好"], "en": ["hello", "how are you"] },
     "pos": "感嘆詞",
     "type": "詞",
     "usage": "史瓦希利語中常見的問候語。"
@@ -156,7 +156,7 @@
     "languageId": "vi",
     "headword": "xin chào",
     "readings": {},
-    "meanings": { "zh": ["你好"], "en": ["hello"] },
+    "meanings": { "cmn": ["你好"], "en": ["hello"] },
     "pos": "感嘆詞",
     "type": "短語",
     "usage": "越南語的標準問候語。"
@@ -166,7 +166,7 @@
     "languageId": "pl",
     "headword": "cześć",
     "readings": {},
-    "meanings": { "zh": ["你好；嗨"], "en": ["hello", "hi"] },
+    "meanings": { "cmn": ["你好；嗨"], "en": ["hello", "hi"] },
     "pos": "感嘆詞",
     "type": "詞",
     "usage": "波蘭語中較非正式的問候語。"
@@ -176,7 +176,7 @@
     "languageId": "el",
     "headword": "γεια σου",
     "readings": { "romanization": "geia sou" },
-    "meanings": { "zh": ["你好"], "en": ["hello"] },
+    "meanings": { "cmn": ["你好"], "en": ["hello"] },
     "pos": "感嘆詞",
     "type": "短語",
     "usage": "希臘語中對熟人的問候語。"
@@ -186,7 +186,7 @@
     "languageId": "he",
     "headword": "שלום",
     "readings": { "niqqud": "שָׁלוֹם" },
-    "meanings": { "zh": ["你好；平安"], "en": ["hello", "peace"] },
+    "meanings": { "cmn": ["你好；平安"], "en": ["hello", "peace"] },
     "pos": "感嘆詞",
     "type": "詞",
     "usage": "希伯來語的問候與道別語，也帶有「平安」的意思。"
@@ -196,7 +196,7 @@
     "languageId": "la",
     "headword": "salve",
     "readings": {},
-    "meanings": { "zh": ["你好；萬安"], "en": ["hello", "greetings"] },
+    "meanings": { "cmn": ["你好；萬安"], "en": ["hello", "greetings"] },
     "pos": "感嘆詞",
     "type": "詞",
     "usage": "拉丁語的問候語。"
@@ -208,7 +208,7 @@
     "readings": { "yueping": "lou fu haai" },
     "tone": "5-2-5",
     "meanings": {
-      "zh": [
+      "cmn": [
         "【名詞】一種外殼有虎紋的蟹；亦指旭蟹／蛙蟹。",
         "【語氣助詞】粵語用於「老虎蟹都……」句式，表示「無論如何、不顧一切」，或加強語氣。"
       ],
@@ -234,7 +234,7 @@
     "readings": { "yueping": "puk gaai" },
     "tone": "1-1",
     "meanings": {
-      "zh": [
+      "cmn": [
         "【動詞】字面指跌倒在街上。",
         "【名詞】罵人的話，指混蛋、壞人。",
         "【形容詞】形容糟糕、失敗或令人不滿。",

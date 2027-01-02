@@ -12,7 +12,7 @@ function makeEntry(id: string, languageId: string, headword: string): Entry {
       languageId,
       headword,
       readings: {},
-      meanings: { zh: [headword] },
+      meanings: { cmn: [headword] },
     },
     {
       id,

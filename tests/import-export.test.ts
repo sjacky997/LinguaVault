@@ -66,7 +66,7 @@ describe('export', () => {
       languageId: 'en',
       headword: 'export-test',
       readings: {},
-      meanings: { zh: ['匯出測試'] },
+      meanings: { cmn: ['匯出測試'] },
       etymology: '源自測試',
       tags: ['學習'],
     });
@@ -110,7 +110,7 @@ describe('import', () => {
       languageId: 'en',
       headword: 'roundtrip',
       readings: {},
-      meanings: { zh: ['往返回歸'] },
+      meanings: { cmn: ['往返回歸'] },
       etymology: '往返語源',
     });
     await addFavorite(entry.id);
@@ -158,20 +158,20 @@ describe('import', () => {
       languageId: 'en',
       headword: 'override-test',
       readings: {},
-      meanings: { zh: ['原始意思'] },
+      meanings: { cmn: ['原始意思'] },
       etymology: '原始語源',
     });
     const bundle = await exportDataBundle();
-    await updateEntry(entry.id, { meanings: { zh: ['本地修改'] }, etymology: '本地語源' });
+    await updateEntry(entry.id, { meanings: { cmn: ['本地修改'] }, etymology: '本地語源' });
 
     const skipped = await applyImportBundle(bundle, 'skip');
     expect(skipped.counts.entries.skip).toBe(bundle.entries.length);
-    expect((await getEntry(entry.id))?.meanings.zh).toEqual(['本地修改']);
+    expect((await getEntry(entry.id))?.meanings.cmn).toEqual(['本地修改']);
     expect((await getEntry(entry.id))?.etymology).toBe('本地語源');
 
     const overwritten = await applyImportBundle(bundle, 'overwrite');
     expect(overwritten.counts.entries.overwrite).toBe(bundle.entries.length);
-    expect((await getEntry(entry.id))?.meanings.zh).toEqual(['原始意思']);
+    expect((await getEntry(entry.id))?.meanings.cmn).toEqual(['原始意思']);
     expect((await getEntry(entry.id))?.etymology).toBe('原始語源');
   });
 
@@ -184,6 +184,52 @@ describe('import', () => {
     expect(result.counts.settings).toBe('keep');
     expect(result.settings).toBeUndefined();
     expect((await getSettings()).pageSize).toBe(99);
+  });
+
+  it('maps legacy zh codes to cmn when importing an older bundle', async () => {
+    await init();
+    const bundle = await buildExportBundle();
+    const legacy = JSON.parse(JSON.stringify(bundle)) as typeof bundle;
+    for (const language of legacy.languages) {
+      if (language.id === 'cmn') {
+        language.id = 'zh';
+        language.fieldTemplateId = 'zh';
+      }
+    }
+    for (const template of legacy.fieldTemplates) {
+      if (template.id === 'cmn') {
+        template.id = 'zh';
+        template.languageId = 'zh';
+      }
+    }
+    for (const entry of legacy.entries) {
+      if (entry.languageId === 'cmn') entry.languageId = 'zh';
+      if (entry.meanings.cmn) {
+        entry.meanings.zh = entry.meanings.cmn;
+        delete entry.meanings.cmn;
+      }
+    }
+    for (const grammar of legacy.grammars) {
+      if (grammar.languageId === 'cmn') grammar.languageId = 'zh';
+    }
+    for (const favorite of legacy.favorites) {
+      if (favorite.languageId === 'cmn') favorite.languageId = 'zh';
+    }
+    for (const concept of legacy.concepts) {
+      if (concept.languageMap.cmn) {
+        concept.languageMap.zh = concept.languageMap.cmn;
+        delete concept.languageMap.cmn;
+      }
+    }
+
+    const parsed = parseImportBundle(JSON.stringify(legacy));
+    expect(parsed.languages.some((language) => language.id === 'cmn')).toBe(true);
+    expect(parsed.languages.some((language) => language.id === 'zh')).toBe(false);
+    const greeting = parsed.entries.find((entry) => entry.id === 'builtin-greeting-zh');
+    expect(greeting?.languageId).toBe('cmn');
+    expect(greeting?.meanings.cmn).toHaveLength(1);
+    expect(greeting?.meanings.zh).toBeUndefined();
+    expect(parsed.concepts[0]?.languageMap.cmn).toBe('builtin-greeting-zh');
   });
 
   it('validates JSON and schema versions', async () => {
@@ -207,7 +253,7 @@ describe('clear and restore', () => {
       languageId: 'en',
       headword: 'user-entry',
       readings: {},
-      meanings: { zh: ['使用者詞條'] },
+      meanings: { cmn: ['使用者詞條'] },
     });
     await addFavorite(entry.id);
     await createGrammar({
@@ -274,7 +320,7 @@ describe('clear and restore', () => {
       languageId: 'yue',
       headword: '你好',
       readings: { yueping: 'nei5 hou2' },
-      meanings: { zh: ['你好（見面問候語）'], en: ['hello', 'hi'] },
+      meanings: { cmn: ['你好（見面問候語）'], en: ['hello', 'hi'] },
       pos: '感嘆詞',
       type: '短語',
       tone: '5-2',

@@ -228,8 +228,8 @@
     ]
   },
   {
-    "id": "zh",
-    "languageId": "zh",
+    "id": "cmn",
+    "languageId": "cmn",
     "fields": [
       {
         "key": "headword",

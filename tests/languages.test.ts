@@ -57,11 +57,11 @@ describe('field templates', () => {
   });
 
   it('adds Mandarin pinyin and tone fields', () => {
-    expect(keys('zh')).toEqual(expect.arrayContaining(['pinyin', 'tone']));
+    expect(keys('cmn')).toEqual(expect.arrayContaining(['pinyin', 'tone']));
   });
 
-  it('labels zh meanings as 普通話', () => {
-    expect(meaningLanguageLabel('zh')).toBe('普通話');
+  it('labels cmn meanings as 普通話', () => {
+    expect(meaningLanguageLabel('cmn')).toBe('普通話');
   });
 
   it('adds Japanese kana and pitch fields', () => {

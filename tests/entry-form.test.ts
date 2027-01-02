@@ -18,7 +18,7 @@ const existingEntry: Entry = {
   headwordNormalized: '你好',
   entryKey: 'yue|你好|[["yueping","nei5 hou2"]]|感嘆詞|短語',
   readings: { yueping: 'nei5 hou2' },
-  meanings: { zh: ['你好'], en: ['hello'] },
+  meanings: { cmn: ['你好'], en: ['hello'] },
   pos: '感嘆詞',
   type: '短語',
   tone: '5-2',
@@ -37,7 +37,7 @@ const existingEntry: Entry = {
 describe('entry form drafts', () => {
   it('creates an empty draft from the language template', () => {
     const draft = createEmptyDraft(jaTemplate);
-    expect(draft.meanings.map((row) => row.language)).toEqual(['zh', 'en']);
+    expect(draft.meanings.map((row) => row.language)).toEqual(['cmn', 'en']);
     expect(draft.readings).toEqual({ kana: '', pitch: '' });
     expect(draft.extended).toEqual({});
     expect(draft.pos).toEqual([]);
@@ -65,7 +65,7 @@ describe('entry form drafts', () => {
     expect(result.input).toMatchObject({
       languageId: 'yue',
       headword: '測試',
-      meanings: { zh: ['測試', '試驗'], en: ['test'] },
+      meanings: { cmn: ['測試', '試驗'], en: ['test'] },
       readings: { yueping: 'si3' },
       tone: '3',
       synonyms: ['甲', '乙'],
@@ -126,7 +126,7 @@ describe('entry form drafts', () => {
   it('combines multiple positions in the template order', () => {
     const draft = createEmptyDraft(yueTemplate);
     draft.headword = '跑';
-    draft.meanings = [{ language: 'zh', text: '跑步' }];
+    draft.meanings = [{ language: 'cmn', text: '跑步' }];
     draft.pos = ['動詞', '名詞', '動詞'];
 
     const result = draftToNewEntry(draft, yueTemplate, 'yue');

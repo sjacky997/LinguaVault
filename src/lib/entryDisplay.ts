@@ -8,7 +8,7 @@ export interface ReadingDisplay {
 }
 
 export function primaryMeaning(entry: Entry): string {
-  for (const language of ['zh', 'en']) {
+  for (const language of ['cmn', 'zh', 'en']) {
     const values = entry.meanings[language];
     if (values && values.length > 0) return values[0]!;
   }

@@ -85,7 +85,7 @@ describe('getDashboardData', () => {
       languageId: 'en',
       headword: 'run',
       readings: {},
-      meanings: { zh: ['跑'] },
+      meanings: { cmn: ['跑'] },
       pos: '名詞、動詞',
     });
 
@@ -109,7 +109,7 @@ describe('getDashboardData', () => {
       languageId: 'en',
       headword: 'tagged',
       readings: {},
-      meanings: { zh: ['有標籤的詞'] },
+      meanings: { cmn: ['有標籤的詞'] },
       pos: '名詞',
       tags: ['學習', '日常'],
     });

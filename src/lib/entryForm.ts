@@ -95,7 +95,7 @@ function emptyStringMap(keys: string[]): Record<string, string> {
 
 function defaultMeanings(): MeaningDraft[] {
   return [
-    { language: 'zh', text: '' },
+    { language: 'cmn', text: '' },
     { language: 'en', text: '' },
   ];
 }
@@ -115,12 +115,13 @@ function collectMeanings(rows: MeaningDraft[]): {
       errors.push('請為每個意思填寫語言代碼。');
       continue;
     }
+    const targetLanguage = language === 'zh' ? 'cmn' : language;
     const lines = text
       .split(/\r?\n/)
       .map((line) => line.trim())
       .filter(Boolean);
     if (lines.length === 0) continue;
-    meanings[language] = [...(meanings[language] ?? []), ...lines];
+    meanings[targetLanguage] = [...(meanings[targetLanguage] ?? []), ...lines];
   }
 
   if (Object.keys(meanings).length === 0) {

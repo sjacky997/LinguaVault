@@ -34,7 +34,7 @@ describe('built-in JSON files', () => {
   it('includes the Mandarin greeting with pinyin and tone', () => {
     const entry = seedData.entries.find((item) => item.id === 'builtin-greeting-zh');
     expect(entry).toBeDefined();
-    expect(entry?.languageId).toBe('zh');
+    expect(entry?.languageId).toBe('cmn');
     expect(entry?.readings).toEqual({ pinyin: 'nǐ hǎo' });
     expect(entry?.tone).toBe('3-3');
   });
@@ -47,7 +47,7 @@ describe('built-in JSON files', () => {
     expect(entry?.readings).toEqual({ yueping: 'puk gaai' });
     expect(entry?.tone).toBe('1-1');
     expect(entry?.tags).toEqual(['粗口', '罵人', '口語', '語氣']);
-    expect(entry?.meanings.zh).toHaveLength(4);
+    expect(entry?.meanings.cmn).toHaveLength(4);
     expect(entry?.examples).toHaveLength(4);
     expect(entry?.etymology).toContain('仆倒');
   });
@@ -80,7 +80,7 @@ describe('built-in JSON files', () => {
     expect(entry).toBeDefined();
     expect(entry?.headword).toBe('老虎蟹');
     expect(entry?.pos).toBe('名詞、語氣助詞');
-    expect(entry?.meanings.zh).toHaveLength(2);
+    expect(entry?.meanings.cmn).toHaveLength(2);
     expect(entry?.etymology).toContain('粗口');
     expect(entry?.examples).toHaveLength(2);
     expect(entry?.readings).toEqual({ yueping: 'lou fu haai' });

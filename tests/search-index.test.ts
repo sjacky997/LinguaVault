@@ -90,14 +90,14 @@ describe('SearchIndex substring and diacritic behavior', () => {
         languageId: 'ja',
         headword: 'ありがとう',
         readings: { kana: 'ありがとう' },
-        meanings: { zh: ['謝謝'] },
+        meanings: { cmn: ['謝謝'] },
       }),
       makeEntry({
         id: 'en-wonderful',
         languageId: 'en',
         headword: 'wonderful',
         readings: {},
-        meanings: { zh: ['美妙'] },
+        meanings: { cmn: ['美妙'] },
       }),
     ]);
 
@@ -114,7 +114,7 @@ describe('SearchIndex substring and diacritic behavior', () => {
         languageId: 'en',
         headword: 'alpha',
         readings: {},
-        meanings: { zh: ['甲'] },
+        meanings: { cmn: ['甲'] },
         examples: [{ text: 'This is an example sentence.' }],
         tags: ['tag-one'],
         synonyms: ['synonym-one'],
@@ -137,7 +137,7 @@ describe('SearchIndex substring and diacritic behavior', () => {
         languageId: 'es',
         headword: 'café',
         readings: {},
-        meanings: { zh: ['咖啡'] },
+        meanings: { cmn: ['咖啡'] },
       }),
     ]);
 
@@ -153,14 +153,14 @@ describe('SearchIndex substring and diacritic behavior', () => {
         languageId: 'ja',
         headword: 'がっこう',
         readings: { kana: 'がっこう' },
-        meanings: { zh: ['學校'] },
+        meanings: { cmn: ['學校'] },
       }),
       makeEntry({
         id: 'ja-ka',
         languageId: 'ja',
         headword: 'かっこう',
         readings: { kana: 'かっこう' },
-        meanings: { zh: ['格好'] },
+        meanings: { cmn: ['格好'] },
       }),
     ]);
 
@@ -179,7 +179,7 @@ describe('SearchIndex substring and diacritic behavior', () => {
         languageId: 'ar',
         headword: 'مَرْحَبًا',
         readings: {},
-        meanings: { zh: ['你好'] },
+        meanings: { cmn: ['你好'] },
       }),
     ]);
 
@@ -196,7 +196,7 @@ describe('SearchIndex performance', () => {
         languageId: index % 2 === 0 ? 'en' : 'ja',
         headword: `word${String(index).padStart(4, '0')}`,
         readings: {},
-        meanings: { zh: [`意義 ${index}`] },
+        meanings: { cmn: [`意義 ${index}`] },
         tags: index % 10 === 0 ? ['batch'] : [],
       }),
     );

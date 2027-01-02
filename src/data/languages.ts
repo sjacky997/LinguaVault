@@ -7,7 +7,7 @@ import type { Language } from '../models/types';
 export const LANGUAGES: Language[] = [
   { id: 'yue', name: '粵語', nativeName: '粵語', direction: 'ltr', enabled: true, fieldTemplateId: 'yue', order: 1, color: '#2563eb' },
   { id: 'hak', name: '客家話', nativeName: '客家話', direction: 'ltr', enabled: true, fieldTemplateId: 'hak', order: 2, color: '#7c3aed' },
-  { id: 'zh', name: '普通話', nativeName: '普通話', direction: 'ltr', enabled: true, fieldTemplateId: 'zh', order: 3, color: '#4d7c0f' },
+  { id: 'cmn', name: '普通話', nativeName: '普通話', direction: 'ltr', enabled: true, fieldTemplateId: 'cmn', order: 3, color: '#4d7c0f' },
   { id: 'en', name: '英語', nativeName: 'English', direction: 'ltr', enabled: true, fieldTemplateId: 'en', order: 4, color: '#059669' },
   { id: 'ja', name: '日語', nativeName: '日本語', direction: 'ltr', enabled: true, fieldTemplateId: 'ja', order: 5, color: '#dc2626' },
   { id: 'ko', name: '韓語', nativeName: '한국어', direction: 'ltr', enabled: true, fieldTemplateId: 'ko', order: 6, color: '#4f46e5' },

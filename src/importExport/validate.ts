@@ -68,6 +68,20 @@ function asBoolean(value: unknown, path: string): boolean {
   return value;
 }
 
+function normalizeLanguageCode(code: string): string {
+  return code === 'zh' ? 'cmn' : code;
+}
+
+function normalizeMeanings(value: unknown, path: string): Record<string, string[]> {
+  const raw = asStringArrayRecord(value, path);
+  const meanings: Record<string, string[]> = {};
+  for (const [code, values] of Object.entries(raw)) {
+    const target = normalizeLanguageCode(code);
+    meanings[target] = [...(meanings[target] ?? []), ...values];
+  }
+  return meanings;
+}
+
 function asTimestamp(value: unknown, path: string, fallback: string): string {
   if (value === undefined || value === null) return fallback;
   const timestamp = asString(value, path);
@@ -195,12 +209,14 @@ function normalizeLanguages(value: unknown): Language[] {
     const path = `languages[${index}]`;
     const record = asRecord(item, path);
     return {
-      id: asString(record.id, `${path}.id`),
+      id: normalizeLanguageCode(asString(record.id, `${path}.id`)),
       name: asString(record.name, `${path}.name`),
       nativeName: asString(record.nativeName, `${path}.nativeName`),
       direction: asDirection(record.direction, `${path}.direction`),
       enabled: asBoolean(record.enabled, `${path}.enabled`),
-      fieldTemplateId: asString(record.fieldTemplateId, `${path}.fieldTemplateId`),
+      fieldTemplateId: normalizeLanguageCode(
+        asString(record.fieldTemplateId, `${path}.fieldTemplateId`),
+      ),
       order: asNumber(record.order, `${path}.order`),
       color: asString(record.color, `${path}.color`),
     } satisfies Language;
@@ -214,8 +230,8 @@ function normalizeFieldTemplates(value: unknown): FieldTemplate[] {
     const path = `fieldTemplates[${index}]`;
     const record = asRecord(item, path);
     return {
-      id: asString(record.id, `${path}.id`),
-      languageId: asString(record.languageId, `${path}.languageId`),
+      id: normalizeLanguageCode(asString(record.id, `${path}.id`)),
+      languageId: normalizeLanguageCode(asString(record.languageId, `${path}.languageId`)),
       fields: asArray(record.fields, `${path}.fields`).map((field, fieldIndex) =>
         normalizeFieldDefinition(field, `${path}.fields[${fieldIndex}]`),
       ),
@@ -230,7 +246,9 @@ function normalizeEntries(value: unknown, fallbackNow: string, languages: Set<st
     const path = `entries[${index}]`;
     const record = asRecord(item, path);
     const id = asString(record.id, `${path}.id`);
-    const languageId = asString(record.languageId, `${path}.languageId`);
+    const languageId = normalizeLanguageCode(
+      asString(record.languageId, `${path}.languageId`),
+    );
     if (!languages.has(languageId)) {
       throw new ImportValidationError(`${path}.languageId 指向不存在的語言 ${languageId}。`);
     }
@@ -240,7 +258,7 @@ function normalizeEntries(value: unknown, fallbackNow: string, languages: Set<st
         languageId,
         headword: asString(record.headword, `${path}.headword`),
         readings: asStringRecord(record.readings, `${path}.readings`),
-        meanings: asStringArrayRecord(record.meanings, `${path}.meanings`),
+        meanings: normalizeMeanings(record.meanings, `${path}.meanings`),
         pos: asOptionalString(record.pos, `${path}.pos`),
         type: asOptionalString(record.type, `${path}.type`),
         tone: asOptionalString(record.tone, `${path}.tone`),
@@ -273,7 +291,9 @@ function normalizeGrammars(
     const path = `grammars[${index}]`;
     const record = asRecord(item, path);
     const id = asString(record.id, `${path}.id`);
-    const languageId = asString(record.languageId, `${path}.languageId`);
+    const languageId = normalizeLanguageCode(
+      asString(record.languageId, `${path}.languageId`),
+    );
     if (!languages.has(languageId)) {
       throw new ImportValidationError(`${path}.languageId 指向不存在的語言 ${languageId}。`);
     }
@@ -304,7 +324,9 @@ function normalizeFavorites(value: unknown, fallbackNow: string): Favorite[] {
     const record = asRecord(item, path);
     return {
       entryId: asString(record.entryId, `${path}.entryId`),
-      languageId: asString(record.languageId, `${path}.languageId`),
+      languageId: normalizeLanguageCode(
+        asString(record.languageId, `${path}.languageId`),
+      ),
       addedAt: asTimestamp(record.addedAt, `${path}.addedAt`, fallbackNow),
       note: asOptionalString(record.note, `${path}.note`) ?? '',
       tags: asStringArray(record.tags, `${path}.tags`),
@@ -320,7 +342,11 @@ function normalizeConcepts(value: unknown): Concept[] {
       id: asString(record.id, `${path}.id`),
       label: asString(record.label, `${path}.label`),
       entryIds: asStringArray(record.entryIds, `${path}.entryIds`),
-      languageMap: asStringRecord(record.languageMap, `${path}.languageMap`),
+      languageMap: Object.fromEntries(
+        Object.entries(asStringRecord(record.languageMap, `${path}.languageMap`)).map(
+          ([code, entryId]) => [normalizeLanguageCode(code), entryId],
+        ),
+      ),
     };
   });
   assertUnique(concepts, (concept) => concept.id, '概念 id ');
@@ -357,7 +383,9 @@ function normalizeSettings(value: unknown): Settings {
     defaultSearchLang:
       record.defaultSearchLang === undefined
         ? defaults.defaultSearchLang
-        : asString(record.defaultSearchLang, 'settings.defaultSearchLang'),
+        : normalizeLanguageCode(
+            asString(record.defaultSearchLang, 'settings.defaultSearchLang'),
+          ),
     pageSize:
       record.pageSize === undefined
         ? defaults.pageSize

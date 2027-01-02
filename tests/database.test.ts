@@ -127,7 +127,7 @@ describe('database schema and seeding', () => {
       languageId: 'en',
       headword: 'persisted',
       readings: {},
-      meanings: { zh: ['持久'] },
+      meanings: { cmn: ['持久'] },
     });
     expect(await countEntries()).toBe(23);
     expect(loaderCalls).toBe(1);
@@ -166,14 +166,14 @@ describe('database schema and seeding', () => {
   it('adds the Mandarin language and greeting to older installs', async () => {
     await init();
     const db = await getDatabase();
-    await db.delete('languages', 'zh');
-    await db.delete('fieldTemplates', 'zh');
+    await db.delete('languages', 'cmn');
+    await db.delete('fieldTemplates', 'cmn');
     await db.delete('entries', 'builtin-greeting-zh');
     await db.delete('settings', MANDARIN_MIGRATION_KEY);
     const concept = await db.get('concepts', 'builtin-concept-greeting');
     if (concept) {
       const languageMap = { ...concept.languageMap };
-      delete languageMap.zh;
+      delete languageMap.cmn;
       await db.put('concepts', {
         ...concept,
         entryIds: concept.entryIds.filter((id) => id !== 'builtin-greeting-zh'),
@@ -187,7 +187,47 @@ describe('database schema and seeding', () => {
     expect(await getEntry('builtin-greeting-zh')).toBeDefined();
     const restoredConcept = await reopened.get('concepts', 'builtin-concept-greeting');
     expect(restoredConcept?.entryIds).toContain('builtin-greeting-zh');
-    expect(restoredConcept?.languageMap.zh).toBe('builtin-greeting-zh');
+    expect(restoredConcept?.languageMap.cmn).toBe('builtin-greeting-zh');
+  });
+
+  it('migrates legacy zh Mandarin codes to cmn', async () => {
+    await init();
+    const db = await getDatabase();
+    const language = await db.get('languages', 'cmn');
+    const template = await db.get('fieldTemplates', 'cmn');
+    const greeting = await db.get('entries', 'builtin-greeting-zh');
+    if (!language || !template || !greeting) return;
+
+    await db.delete('languages', 'cmn');
+    await db.delete('fieldTemplates', 'cmn');
+    await db.put('languages', { ...language, id: 'zh', fieldTemplateId: 'zh' });
+    await db.put('fieldTemplates', { ...template, id: 'zh', languageId: 'zh' });
+    await db.put('entries', {
+      ...greeting,
+      languageId: 'zh',
+      meanings: { zh: greeting.meanings.cmn ?? [] },
+    });
+    const concept = await db.get('concepts', 'builtin-concept-greeting');
+    if (concept) {
+      const languageMap = { ...concept.languageMap };
+      delete languageMap.cmn;
+      languageMap.zh = 'builtin-greeting-zh';
+      await db.put('concepts', { ...concept, languageMap });
+    }
+    await db.delete('settings', MANDARIN_MIGRATION_KEY);
+    await closeDatabase();
+    const reopened = await initializeDatabase({ seedLoader });
+
+    expect(await reopened.get('languages', 'cmn')).toBeDefined();
+    expect(await reopened.get('languages', 'zh')).toBeUndefined();
+    expect(await reopened.get('fieldTemplates', 'cmn')).toBeDefined();
+    const migratedGreeting = await getEntry('builtin-greeting-zh');
+    expect(migratedGreeting?.languageId).toBe('cmn');
+    expect(migratedGreeting?.meanings.cmn).toHaveLength(1);
+    expect(migratedGreeting?.meanings.zh).toBeUndefined();
+    const restoredConcept = await reopened.get('concepts', 'builtin-concept-greeting');
+    expect(restoredConcept?.languageMap.cmn).toBe('builtin-greeting-zh');
+    expect(restoredConcept?.languageMap.zh).toBeUndefined();
   });
 
   it('adds the 仆街 entry to older installs once', async () => {
@@ -339,7 +379,7 @@ describe('entries', () => {
       languageId: 'en',
       headword: '  Test   Word ',
       readings: {},
-      meanings: { zh: ['測試'] },
+      meanings: { cmn: ['測試'] },
     });
 
     expect(created.headwordNormalized).toBe('test word');
@@ -371,7 +411,7 @@ describe('entries', () => {
         languageId: 'en',
         headword: 'HELLO',
         readings: { ipa: 'həˈloʊ' },
-        meanings: { zh: ['重複'] },
+        meanings: { cmn: ['重複'] },
         pos: '感嘆詞',
         type: '詞',
       }),
